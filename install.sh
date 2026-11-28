@@ -6,7 +6,7 @@ if [ -z "$BASH_VERSION" ]; then
 fi
 
 
-PACGIT_ROOT="~/.pacgit"
+PACGIT_ROOT="$HOME/.pacgit"
 URL="https://github.com/AxK248"
 mkdir -p "$PACGIT_ROOT/bin"
 mkdir -p "$PACGIT_ROOT/windows"
