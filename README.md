@@ -1,22 +1,43 @@
-# PacGit (PACkage manager for GIThub)
+# PacGit — PACkage manager for GIThub
 
-### Short information:
-This is a project created for using git like pacman/paru/yay and like packacge managers for linux.
+![License](https://img.shields.io/github/license/AxK248/pacgit)
+![Shell](https://img.shields.io/badge/launguage-Bash-green.svg)
 
-Where(platform) can you using this?
-You can using this project on Windows and Linux
+A lightweight CLI tool that lets you manage GitHub repositories using familiar `pacman` / `yay` syntax.
 
-## Download-ways:
+**Supported platforms:** Linux, Windows (via Git Bash).
 
-Linux (or a Windows with opened Git Bash)
-```
+---
+
+## 📦 Installation
+
+### Linux & Windows (Git Bash)
+```bash
 curl -sL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | bash
 ```
 
-Windows (scoop)
+### Windows (Scoop)
+```bash
+scoop install pacgit # Coming soon
 ```
-scoop install pacgit (coming soon)
-```
-## More informations adout it:
 
-(come on who are in normal read it right now, it's only in creation!)
+---
+
+## 🚀 Usage
+
+| Command | Description | Example |
+| :--- | :--- | :--- |
+| `pacgit -S <user/repo>` | Install a repository | `pacgit -S AxK248/pacgit` |
+| `pacgit -Syu` | Update all installed repositories | `pacgit -Syu` |
+| `pacgit -R <repo>` | Remove a repository | `pacgit -R pacgit` |
+| `pacgit -Q` | List installed repositories | `pacgit -Q` |
+| `pacgit <module>` | Run a custom module | `pacgit mymodule` |
+
+---
+
+## 🧩 Custom Modules
+
+You can extend `pacgit` by adding `.sh` scripts into the `modules/` directory. Run them simply by calling their filename without the extension:
+```bash
+pacgit <module_name>
+```
