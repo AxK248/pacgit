@@ -23,7 +23,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 elif [[ "$OSTYPE" == "linux-gnu"* ]];
 then
 	echo "Installing pacgit on Linux"
-	git clone -C "$PACGIT_ROOT/bin" -b binarys $URL
+	git clone -b binarys $URL "$PACGIT_ROOT/bin"
 	chmod +x "$PACGIT_ROOT/bin/*"
 	touch "$PACGIT_ROOT/windows/useless"
 	echo "WARNING: for working pacgit command please add file to /usr/local/bin"
