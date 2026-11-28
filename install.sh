@@ -19,7 +19,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	cmd.exe //c "mklink /J \"$(cygpath -w "$PACGIT_ROOT/repos/kernel")\" \"$(cygpath -w "$PACGIT_ROOT/bin")\""
 	cmd.exe //c "mklink /J \"$(cygpath -w "$PACGIT_ROOT/repos/binarys")\" \"$(cygpath -w "$PACGIT_ROOT/windows")\""
 	echo "Complete installing"
-	
+	exit 0
 elif [[ "$OSTYPE" == "linux-gnu"* ]];
 then
 	echo "Installing pacgit on Linux"
