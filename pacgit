@@ -27,7 +27,10 @@ case "$CMD" in
 	*)
 		MODULE_PATH="$MODULE_DIR/$1.sh"
 		if [[ -f $MODULE_PATH" ]]; then
-			exec bash "$MODULE_DIR/$1.sh" ;;
+			exec bash "$MODULE_PATH" "${@:2}"
 		else
 			echo "WARNING: Module '$1' not found"
+			exit 1
+		fi
+		;;
 esac
