@@ -15,10 +15,6 @@ export REPOS_DIR="$PACGIT_ROOT/repos"
 mkdir -p "$REPOS_DIR"
 
 
-CMD="$1"
-shift
-
-
 case "$CMD" in
 	-S)   exec bash "$BIN_DIR/install.sh" "$@" ;;
 	-Syu) exec bash "$BIN_DIR/update.sh" "$@" ;;
