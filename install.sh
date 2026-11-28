@@ -7,7 +7,7 @@ fi
 
 
 PACGIT_ROOT="$HOME/.pacgit"
-URL="https://github.com/AxK248"
+URL="https://github.com/AxK248/pacgit"
 mkdir -p "$PACGIT_ROOT/bin"
 mkdir -p "$PACGIT_ROOT/windows"
 mkdir -p "$PACGIT_ROOT/repos"
@@ -28,6 +28,6 @@ then
 	touch "$PACGIT_ROOT/windows/useless"
 	echo "WARNING: for working pacgit command please add file to /usr/local/bin"
 	ln -s "$PACGIT_ROOT/bin" "$PACGIT_ROOT/repos/kernel"
-	sudo ln -s "$HOME/pacgit/bin/pacgit" "/usr/.local/bin/pacgit"
+	sudo ln -s "$HOME/pacgit/bin/pacgit" "/usr/local/bin/pacgit"
 	echo "Installing complete!"
 fi
