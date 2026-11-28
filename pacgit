@@ -5,6 +5,8 @@ if [ -z "$BASH_VERSION" ]; then
 	exec bash "$0" "$@"
 fi
 
+CMD=$1
+
 
 REAL_SCRIPT="$(readlink -f "${BASH_SOURCE}")"
 export BIN_DIR="$(dirname "$REAL_SCRIPT")"
