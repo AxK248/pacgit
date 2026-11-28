@@ -24,5 +24,10 @@ case "$CMD" in
 	-R)   exec bash "$BIN_DIR/remove.sh" "${@:2}" ;;
 	-Q)   exec bash "$BIN_DIR/query.sh" "$@" ;;
 	""|" ")  echo "Nothing..."  ;;
-	*)    exec bash "$MODULE_DIR/$1.sh" ;;
+	*)
+		MODULE_PATH="$MODULE_DIR/$1.sh"
+		if [[ -f $MODULE_PATH" ]]; then
+			exec bash "$MODULE_DIR/$1.sh" ;;
+		else
+			echo "WARNING: Module '$1' not found"
 esac
