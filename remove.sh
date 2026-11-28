@@ -9,7 +9,7 @@ fi
 
 for name in "$@"; do
 	TARGET="$REPOS_DIR/$name"
-	if [-e "$TARGET" ] || [ -L "$TARGET" ]; then
+	if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
 		rm -rf "${TARGET%/}"
 		echo ":: Reposetory '$name' deleted."
 	else
