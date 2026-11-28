@@ -23,5 +23,6 @@ case "$CMD" in
 	-Syu) exec bash "$BIN_DIR/update.sh" "$@" ;;
 	-R)   exec bash "$BIN_DIR/remove.sh" "${@:2}" ;;
 	-Q)   exec bash "$BIN_DIR/query.sh" "$@" ;;
+	""|" ")  echo "Nothing..."  ;;
 	*)    exec bash "$MODULE_DIR/$1.sh" ;;
 esac
