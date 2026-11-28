@@ -17,7 +17,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	git clone -b binarys $URL "$PACGIT_ROOT/bin"
 	git clone -b windows $URL "$PACGIT_ROOT/windows"
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\repos\\kernel" "%USERPROFILE%\\.pacgit\\bin""
-	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\repos\\windows" "%USERPROFILE%\\.pacgit\\windows""
+	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\repos\\kernel-win" "%USERPROFILE%\\.pacgit\\windows""
 	cmd.exe //c "%USERPROFILE%\\.pacgit\\windows\\register.bat"
 	echo "Complete installing"
 	exit 0
