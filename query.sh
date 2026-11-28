@@ -10,7 +10,6 @@ fi
 for dir in "$REPOS_DIR"/*/; do
 	if [ -d "$dir/.git" ]; then
 		NAME=$(basename "$dir")
-		BRANCH=$(git -C "$dir" ver-parse --abbrev-ref HEAD 2>/dev/null
-		echo "$NAME ($BRANCH)"
+		echo "$NAME"
 	fi
 done
