@@ -8,7 +8,7 @@ fi
 
 REAL_SCRIPT="$(readlink -f "${BASH_SOURCE}")"
 export BIN_DIR="$(dirname "$REAL_SCRIPT")"
-export PACGIT_ROOT="$(cd "$BIN_DIR/.." && pwd"
+export PACGIT_ROOT="$(cd "$BIN_DIR/.." && pwd)"
 export REPOS_DIR="$PACGIT_ROOT/repos"
 
 
