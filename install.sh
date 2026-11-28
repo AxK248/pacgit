@@ -29,7 +29,8 @@ then
 	touch "$PACGIT_ROOT/windows/useless-folder"
 	echo "WARNING: for working pacgit command please add file to /usr/local/bin"
 	ln -s "$PACGIT_ROOT/bin" "$PACGIT_ROOT/repos/kernel"
-	ln -s "$PACGIT_ROOT/repos" "$HOME/pacgit-repo"
+	ln -s "$PACGIT_ROOT/repos" "$HOME/pacgit-repos"
+	ln -s "$PACGIT_ROOT/modules" "$HOME/pacgit-modules"
 	sudo ln -s "$HOME/.pacgit/bin/pacgit" "/usr/local/bin/pacgit"
 	echo "Installing complete!"
 fi
