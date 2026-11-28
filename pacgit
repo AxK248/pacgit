@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+
+
+if [ -z "$BASH_VERSION" ]; then
+	exec bash "$0" "$@"
+fi
+
+
+REAL_SCRIPT="$(readlink -f "${BASH_SOURCE}")"
+export BIN_DIR="$(dirname "$REAL_SCRIPT")"
+export PACGIT_ROOT="$(cd "$BIN_DIR/.." && pwd"
+export REPOS_DIR="$PACGIT_ROOT/repos"
+
+
+mkdir -p "$REPOS_DIR"
+
+
+CMD="$1"
+shift
+
+
+case "$CMD" in
+	-S)   exec bash "$BIN_DIR/install.sh" "$@" ;;
+	-Syu) exec bash "$BIN_DIR/update.sh" "$@" ;;
+	-R)   exec bash "$BIN_DIR/remove.sh" "$@" ;;
+	-Q)   exec bash "$BIN_DIR/query.sh" "$@" ;;
+	*)    exec git "$CMD" "$@" ;;
+esac
