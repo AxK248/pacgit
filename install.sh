@@ -15,9 +15,9 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	echo "Installing pacgit on Windows (Git Bash)"
 	git clone -b binarys $URL "$PACGIT_ROOT/bin"
 	git clone -b windows $URL "$PACGIT_ROOT/windows"
-	cp "$PACGIT_ROOT/windows/pacgit.cmd" "$HOME/AppData/Local/Microsoft/WindowsApps/pacgit.cmd"
-	cmd.exe //c "mklink /J \"$(cygpath -w "$PACGIT_ROOT/repos/kernel")\" \"$(cygpath -w "$PACGIT_ROOT/bin")\""
-	cmd.exe //c "mklink /J \"$(cygpath -w "$PACGIT_ROOT/repos/binarys")\" \"$(cygpath -w "$PACGIT_ROOT/windows")\""
+	cp "$PACGIT_ROOT/windows/pacgit.exe" "$HOME/AppData/Local/Microsoft/WindowsApps/pacgit.exe"
+	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\repos\\bin" "%USERPROFILE%\\.pacgit\\kernel""
+	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\repos\\windows" "%USERPROFILE%.pacgit\\windows""
 	echo "Complete installing"
 	exit 0
 elif [[ "$OSTYPE" == "linux-gnu"* ]];
