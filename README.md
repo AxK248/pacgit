@@ -27,7 +27,7 @@ scoop install pacgit # Coming soon
 
 | Command | Description | Example |
 | :--- | :--- | :--- |
-| `pacgit -S <user/repo>` | Install a repository | `pacgit -S AxK248/pacgit` |
+| `pacgit -S <user> <repo> [branch]` | Install a repository | `pacgit -S AxK248 pacgit` |
 | `pacgit -Syu` | Update all installed repositories | `pacgit -Syu` |
 | `pacgit -R <repo>` | Remove a repository | `pacgit -R pacgit` |
 | `pacgit -Q` | List installed repositories | `pacgit -Q` |
