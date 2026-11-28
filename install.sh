@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-AUTHOR="$1"
-REPO="$2"
-BRANHC="$3"
+AUTHOR="$2"
+REPO="$3"
+BRANHC="$4"
 
 if [ -z "$AUTHOR" ] || [ -z "$REPO" ]; then
 	echo "Author and/or repository from github not printed. For installing use: pacgit -S <author> <repo> [branch]"

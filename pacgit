@@ -11,6 +11,7 @@ CMD=$1
 REAL_SCRIPT="$(readlink -f "${BASH_SOURCE}")"
 export BIN_DIR="$(dirname "$REAL_SCRIPT")"
 export PACGIT_ROOT="$(cd "$BIN_DIR/.." && pwd)"
+export MODULE_DIR=$PACGIT_ROOT/modules
 export REPOS_DIR="$PACGIT_ROOT/repos"
 
 
@@ -20,7 +21,7 @@ mkdir -p "$REPOS_DIR"
 case "$CMD" in
 	-S)   exec bash "$BIN_DIR/install.sh" "$@" ;;
 	-Syu) exec bash "$BIN_DIR/update.sh" "$@" ;;
-	-R)   exec bash "$BIN_DIR/remove.sh" "$@" ;;
+	-R)   exec bash "$BIN_DIR/remove.sh" "${@:2}" ;;
 	-Q)   exec bash "$BIN_DIR/query.sh" "$@" ;;
-	*)    echo "Nothing..." ;;
+	*)    exec bash "$MODULE_DIR/$1.sh" ;;
 esac
