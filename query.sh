@@ -6,6 +6,7 @@ if [ -z "$(ls -A "$REPOS_DIR")" ]; then
 	exit 0
 fi
 
+echo
 
 for dir in "$REPOS_DIR"/*/; do
 	if [ -d "$dir/.git" ]; then
