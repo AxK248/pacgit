@@ -1,1 +1,0 @@
-$HOME/.pacgit/bin/pacgit
