@@ -19,7 +19,7 @@ curl -sL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | bas
 
 ### Windows (Scoop)
 ```bash
-scoop install pacgit # Coming soon
+scoop install pacgit # Coming soon and in creation
 ```
 
 ---
