@@ -8,14 +8,9 @@ You can using this project on Windows and Linux
 
 ## Download-ways:
 
-Linux (or a Windows with Git Bash)
+Linux (or a Windows with opened Git Bash)
 ```
 curl -sL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | bash
-```
-
-Windows (command)
-```
-curl -sL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.bat" -o %temp%\install.bat && cmd /c %temp%\install.bat && del /f /q %temp%\install.bat
 ```
 
 Windows (scoop)
