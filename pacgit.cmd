@@ -1,1 +1,0 @@
-@sh "%USERPROFILE%\.pacgit\bin\pacgit" %*
