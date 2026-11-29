@@ -13,17 +13,18 @@ export BIN_DIR="$(dirname "$REAL_SCRIPT")"
 export PACGIT_ROOT="$(cd "$BIN_DIR/.." && pwd)"
 export MODULE_DIR=$PACGIT_ROOT/modules
 export REPOS_DIR="$PACGIT_ROOT/repos"
-
+export MODULE_HELP="$MODULE_DIR/help"
 
 mkdir -p "$REPOS_DIR"
 
 
 case "$CMD" in
-	-S)   exec bash "$BIN_DIR/install.sh" "$@" ;;
-	-Syu) exec bash "$BIN_DIR/update.sh" "$@" ;;
-	-R)   exec bash "$BIN_DIR/remove.sh" "${@:2}" ;;
-	-Q)   exec bash "$BIN_DIR/query.sh" "$@" ;;
-	""|" ")  echo "Nothing..."  ;;
+	-S|--sync)     exec bash "$BIN_DIR/install.sh" "$@" ;;
+	-Syu|--update) exec bash "$BIN_DIR/update.sh" "$@" ;;
+	-R|--remove)   exec bash "$BIN_DIR/remove.sh" "${@:2}" ;;
+	-Q|--query)    exec bash "$BIN_DIR/query.sh" "$@" ;;
+	-r|--run)      exec bash "$BIN_DIR/run.sh" "${@:2}" ;;
+	""|" ")        echo "Nothing..."  ;;
 	*)
 		MODULE_PATH="$MODULE_DIR/$1.sh"
 		if [[ -f "$MODULE_PATH" ]]; then
