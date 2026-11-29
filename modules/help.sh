@@ -11,6 +11,7 @@ get_stub_help() {
 
 if [[ -z "$MODULE" ]]; then
     echo "Usage: pacgit help <module>"
+    echo
     read -p "Do you want to show all modules help? [y/N]: " ALLHELP
 
     case "$ALLHELP" in
