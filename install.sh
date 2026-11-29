@@ -10,7 +10,7 @@ PACGIT_ROOT="$HOME/.pacgit"
 URL="https://github.com/AxK248/pacgit"
 mkdir -p "$PACGIT_ROOT/repos/kernel"
 mkdir -p "$PACGIT_ROOT/repos/windows"
-mkdir -p "$PACGIT_ROOT/modules/help"
+mkdir -p "$PACGIT_ROOT/modules"
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
 	echo "Installing pacgit on Windows (Git Bash)"
