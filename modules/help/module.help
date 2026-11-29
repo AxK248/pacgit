@@ -1,3 +1,3 @@
-The 'module' component is used for managing third-party modules for pacgit—for instance,
+The 'module' component is used for managing third-party modules for pacgit instance,
 adding them from a repository (`pacgit module add <repo> <module>`),
-listing all third-party repositories (`pacgit ls` or `pacgit list`), and removing them (`module rm <module>`).
+listing all third-party repositories (`pacgit module ls` or `pacgit module list`), and removing them (`pacgit module rm <module>`).
