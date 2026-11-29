@@ -13,7 +13,7 @@ case "$CMD" in
 
         ORIG="$REPOS_DIR/$REPO/modules/$MODULE.sh"
         if [[ ! -f "$ORIG" ]]; then
-            echo "ERROR: Module '$MODULE' not found in '$REPO'"
+            echo "WARNING: Module '$MODULE' not found in '$REPO'"
             exit 1
         fi
 
@@ -38,11 +38,11 @@ EOF
             rm -f "$TARGET"
             echo "Module '${REPO%.sh}' removed."
         else
-            echo "ERROR: Module $MODULE not found."
+            echo "WARNING: Module '$MODULE' not found."
         fi
         ;;
 
     *)
-        echo "Usage: pacgit mod [add <repo> <module> | ls | rm <module>]"
+        echo "Usage: pacgit module [add <repo> <module> | ls | rm <module>]"
         ;;
 esac
