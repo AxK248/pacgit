@@ -17,11 +17,6 @@ A lightweight CLI tool that lets you manage GitHub repositories using familiar `
 curl -sL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | bash
 ```
 
-### Windows (Scoop)
-```bash
-scoop install pacgit # Coming soon and in creation
-```
-
 ---
 
 ## 🚀 Usage
