@@ -13,12 +13,13 @@ mkdir -p "$PACGIT_ROOT/repos/windows"
 mkdir -p "$PACGIT_ROOT/modules"
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
+	clear
 	echo "Installing pacgit on Windows (Git Bash)"
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	git clone -b windows $URL "$PACGIT_ROOT/repos/windows"
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\bin" "%USERPROFILE%\\.pacgit\\repos\\kernel""
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\windows" "%USERPROFILE%\\.pacgit\\repos\\windows""
-	cmd.exe //c "%USERPROFILE%\\.pacgit\\windows\\register.bat"
+	start cmd.exe //c "%USERPROFILE%\\.pacgit\\windows\\register.bat"
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in
 		n|no)
