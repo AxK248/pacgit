@@ -30,7 +30,7 @@ then
 	touch "$PACGIT_ROOT/repos/windows/useless-folder"
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	echo "WARNING: for working pacgit command please add file to /usr/local/bin"
-	ln -s "$PACGIT_ROOT/bin" "$PACGIT_ROOT/repos/kernel"
+	ln -s "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
 	ln -s "$PACGIT_ROOT/repos" "$HOME/repos-pacgit"
 	ln -s "$PACGIT_ROOT/modules" "$HOME/modules-pacgit"
 	sudo ln -s "$PACGIT_ROOT/bin/pacgit" "/usr/local/bin/pacgit"
@@ -39,7 +39,7 @@ then
 	exit 0
 fi
 
-case "${EXTRAS,,}" in
+case "$EXTRAS" in
     n|no)
         echo "Skipping module-extra."
         ;;
