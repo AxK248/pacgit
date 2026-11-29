@@ -20,6 +20,19 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\windows" "%USERPROFILE%\\.pacgit\\repos\\windows""
 	cmd.exe //c "%USERPROFILE%\\.pacgit\\windows\\register.bat"
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
+	case "$EXTRAS" in
+		n|no)
+			echo "Skipping module-extra."
+			;;
+		*)
+			echo "Installing module-extra..."
+			git clone -b module-extra "$URL" "$PACGIT_ROOT/repos/module-extra"
+
+			export PACGIT_REPOS="$PACGIT_ROOT/repos"
+			export PACGIT_MODULE="$PACGIT_ROOT/modules"
+			bash "$PACGIT_REPOS/module-extra/pacgit.sh"
+			;;
+	esac
 	echo "Complete installing"
 	exit 0
 elif [[ "$OSTYPE" == "linux-gnu"* ]];
@@ -51,17 +64,3 @@ then
 	echo "Installing complete!"
 	exit 0
 fi
-
-case "$EXTRAS" in
-    n|no)
-        echo "Skipping module-extra."
-        ;;
-    *)
-        echo "Installing module-extra..."
-        git clone -b module-extra "$URL" "$PACGIT_ROOT/repos/module-extra"
-
-        export PACGIT_REPOS="$PACGIT_ROOT/repos"
-        export PACGIT_MODULE="$PACGIT_ROOT/modules"
-        bash "$PACGIT_REPOS/module-extra/pacgit.sh"
-        ;;
-esac
