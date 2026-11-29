@@ -29,6 +29,19 @@ then
 	chmod +x "$PACGIT_ROOT/repos/kernel/pacgit"
 	touch "$PACGIT_ROOT/repos/windows/useless-folder"
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
+	case "$EXTRAS" in
+		n|no)
+			echo "Skipping module-extra."
+			;;
+		*)
+			echo "Installing module-extra..."
+			git clone -b module-extra "$URL" "$PACGIT_ROOT/repos/module-extra"
+
+			export PACGIT_REPOS="$PACGIT_ROOT/repos"
+			export PACGIT_MODULE="$PACGIT_ROOT/modules"
+			bash "$PACGIT_REPOS/module-extra/pacgit.sh"
+			;;
+	esac
 	echo "WARNING: for working pacgit command please add file to /usr/local/bin"
 	ln -s "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
 	ln -s "$PACGIT_ROOT/repos" "$HOME/repos-pacgit"
