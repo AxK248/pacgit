@@ -1,5 +1,5 @@
 @echo off
-set "NEW_PATH=%USERPROFILE%\.pacgit\windows"
+set "NEW_PATH=%USERPROFILE%\.pacgit\repos\windows"
 
 echo %PATH% | find /i "%NEW_PATH%" >nul
 if errorlevel 1 (
