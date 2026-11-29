@@ -11,13 +11,13 @@ case "$CMD" in
             exit 1
         fi
 
-        ORIG="$REPOS_DIR/$REPO/modules/$MODULE.sh"
+        ORIG="$PACGIT_REPOS/$REPO/modules/$MODULE.sh"
         if [[ ! -f "$ORIG" ]]; then
             echo "WARNING: Module '$MODULE' not found in '$REPO'"
             exit 1
         fi
 
-        cat <<EOF > "$MODULE_DIR/$MODULE.sh"
+        cat <<EOF > "$PACGIT_MODULE/$MODULE.sh"
 #!/usr/bin/env bash
 # STUB: $REPO
 exec bash "$ORIG" "\$@"
@@ -27,18 +27,18 @@ EOF
 
     ls|list)
         echo "=== Installed modules ==="
-        for f in "$MODULE_DIR"/*.sh; do
+        for f in "$PACGIT_MODULE"/*.sh; do
             [[ -f "$f" ]] && grep -q "# STUB:" "$f" && basename "$f" .sh
         done
         ;;
 
     rm|remove)
-        TARGET="$MODULE_DIR/${REPO%.sh}.sh"
+        TARGET="$PACGIT_MODULE/${REPO%.sh}.sh"
         if [[ -f "$TARGET" ]] && grep -q "# STUB:" "$TARGET"; then
             rm -f "$TARGET"
             echo "Module '${REPO%.sh}' removed."
         else
-            echo "WARNING: Module '$MODULE' not found."
+            echo "WARNING: Module '${REPO%.sh}' not found."
         fi
         ;;
 

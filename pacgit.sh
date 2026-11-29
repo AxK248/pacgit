@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-
+MODULE_EXTRA_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 echo "Installing all modules form package module-extra..."
-bash $PWD/modules/module.sh add pacgit module
+bash $MODULE_EXTRA_DIR/modules/module.sh add pacgit module
 pacgit module add pacgit help
 echo "Module-extra installed."
 exit 0

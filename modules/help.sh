@@ -23,7 +23,7 @@ if [[ -z "$MODULE" ]]; then
                 echo ""
             done
 
-            for stub in "$MODULE_DIR"/*.sh; do
+            for stub in "$PACGIT_MODULE"/*.sh; do
                 [[ -f "$stub" ]] && grep -q "# STUB:" "$stub" || continue
                 ORIG_HELP=$(get_stub_help "$stub")
                 if [[ -f "$ORIG_HELP" ]]; then
@@ -41,7 +41,7 @@ if [[ -z "$MODULE" ]]; then
 fi
 
 SYS_HELP="$MODULE_HELP/$MODULE.help"
-STUB_FILE="$MODULE_DIR/$MODULE.sh"
+STUB_FILE="$PACGIT_MODULE/$MODULE.sh"
 
 if [[ -f "$SYS_HELP" ]]; then
     echo "=== Help for: $MODULE ==="
