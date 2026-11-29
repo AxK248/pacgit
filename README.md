@@ -28,11 +28,12 @@ scoop install pacgit # Coming soon and in creation
 
 | Command | Description | Example |
 | :--- | :--- | :--- |
-| `pacgit -S <user> <repo> [branch]` | Install a repository | `pacgit -S AxK248 pacgit` |
+| `pacgit -S <user> <repo> [branch]` | Install a repository | `pacgit -S AxK248 pacgit module-extra` |
 | `pacgit -Syu` | Update all installed repositories | `pacgit -Syu` |
 | `pacgit -R <repo>` | Remove a repository | `pacgit -R pacgit` |
 | `pacgit -Q` | List installed repositories | `pacgit -Q` |
-| `pacgit <module>` | Run a custom module | `pacgit mymodule` |
+| `pacgit -r` | Starting a bash script from repositories | `pacgit -r pacgit` |
+| `pacgit <module>` | Run a custom module | `pacgit module` |
 
 ---
 
@@ -42,3 +43,10 @@ You can extend `pacgit` by adding `.sh` scripts into the `modules/` directory. R
 ```bash
 pacgit <module_name>
 ```
+### Custom Modules form my [module-extra](https://github.com/AxK248/pacgit/tree/module-extra)
+
+| Command | Description | Example |
+| :--- | :--- | :--- |
+| `pacgit module <add|rm|ls> <module|repo & module>` | Works with modules | `pacgit module add pacgit help` |
+| `pacgit help <module>` | Print in terminal a information from modules/help of module (right now only outside modules) | `pacgit help module` |
+| `in future` | in future | `in future` |
