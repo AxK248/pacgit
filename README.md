@@ -43,10 +43,10 @@ You can extend `pacgit` by adding `.sh` scripts into the `modules/` directory. R
 ```bash
 pacgit <module_name>
 ```
-### Custom Modules form my [module-extra](https://github.com/AxK248/pacgit/tree/module-extra)
+### Custom Modules from my module-extra
 
 | Command | Description | Example |
 | :--- | :--- | :--- |
-| `pacgit module <add|rm|ls> <module|repo & module>` | Works with modules | `pacgit module add pacgit help` |
-| `pacgit help <module>` | Print in terminal a information from modules/help of module (right now only outside modules) | `pacgit help module` |
-| `in future` | in future | `in future` |
+| `pacgit module <add \| rm \| ls> <repo> <module>` | Manage external modules from installed repositories | `pacgit module add pacgit help` |
+| `pacgit help <module>` | Print module documentation from `modules/help` | `pacgit help module` |
+
