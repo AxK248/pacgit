@@ -8,11 +8,11 @@ fi
 
 
 for name in "$@"; do
-	TARGET="$REPOS_DIR/$name"
+	TARGET="$PACGIT_REPOS/$name"
 	if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
 		rm -rf "${TARGET%/}"
-		echo ":: Reposetory '$name' deleted."
+		echo ":: Repository '$name' deleted."
 	else
-		echo "WARNING: repository '$name' not found in $REPOS_DIR."
+		echo "WARNING: repository '$name' not found in $PACGIT_REPOS."
 	fi
 done

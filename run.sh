@@ -2,7 +2,7 @@
 
 MODULE_REPO="$1"
 MODULE_PACKAGE="$2"
-MODULE_INSTALL="$REPOS_DIR/$MODULE_REPO"
+MODULE_INSTALL="$PACGIT_REPOS/$MODULE_REPO"
 
 if [[ -z "$MODULE_REPO" ]]; then
     echo "WARNING: No chosen repository. Use: pacgit -r <repo> [file.sh]"

@@ -11,7 +11,7 @@ fi
 
 URL="https://github.com/$AUTHOR/$REPO"
 
-cd "$REPOS_DIR" || exit 1
+cd "$PACGIT_REPOS" || exit 1
 
 if [ -n "$BRANCH" ]; then
         echo ":: Cloning $AUTHOR/$REPO (branch: $BRANCH)..."

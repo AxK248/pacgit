@@ -9,24 +9,27 @@ CMD=$1
 
 
 REAL_SCRIPT="$(readlink -f "${BASH_SOURCE}")"
-export BIN_DIR="$(dirname "$REAL_SCRIPT")"
-export PACGIT_ROOT="$(cd "$BIN_DIR/.." && pwd)"
-export MODULE_DIR=$PACGIT_ROOT/modules
-export REPOS_DIR="$PACGIT_ROOT/repos"
-export MODULE_HELP="$MODULE_DIR/help"
+if [[ -z $PACGIT_BIN ]]; then
+	export PACGIT_BIN="$(dirname "$REAL_SCRIPT")"
+fi
+if [[ -z $PACGIT_ROOT ]]; then
+	export PACGIT_ROOT="$(cd "$PACGIT_BIN/.." && pwd)"
+fi
+export PACGIT_MODULE="$PACGIT_ROOT/modules"
+export PACGIT_REPOS="$PACGIT_ROOT/repos"
 
-mkdir -p "$REPOS_DIR"
+mkdir -p "$PACGIT_REPOS"
 
 
 case "$CMD" in
-	-S|--sync)     exec bash "$BIN_DIR/install.sh" "$@" ;;
-	-Syu|--update) exec bash "$BIN_DIR/update.sh" "$@" ;;
-	-R|--remove)   exec bash "$BIN_DIR/remove.sh" "${@:2}" ;;
-	-Q|--query)    exec bash "$BIN_DIR/query.sh" "$@" ;;
-	-r|--run)      exec bash "$BIN_DIR/run.sh" "${@:2}" ;;
+	-S|--sync)     exec bash "$PACGIT_BIN/install.sh" "$@" ;;
+	-Syu|--update) exec bash "$PACGIT_BIN/update.sh" "$@" ;;
+	-R|--remove)   exec bash "$PACGIT_BIN/remove.sh" "${@:2}" ;;
+	-Q|--query)    exec bash "$PACGIT_BIN/query.sh" "$@" ;;
+	-r|--run)      exec bash "$PACGIT_BIN/run.sh" "${@:2}" ;;
 	""|" ")        echo "Nothing..."  ;;
 	*)
-		MODULE_PATH="$MODULE_DIR/$1.sh"
+		MODULE_PATH="$PACGIT_MODULE/$1.sh"
 		if [[ -f "$MODULE_PATH" ]]; then
 			exec bash "$MODULE_PATH" "${@:2}"
 		else
