@@ -11,7 +11,8 @@ URL="https://github.com/AxK248/pacgit"
 mkdir -p "$PACGIT_ROOT/bin"
 mkdir -p "$PACGIT_ROOT/windows"
 mkdir -p "$PACGIT_ROOT/repos"
-mkdir -p "$PACGIT_ROOT/modules"
+mkdir -p "$PACGIT_ROOT/modules/help"
+
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
 	echo "Installing pacgit on Windows (Git Bash)"
 	git clone -b binarys $URL "$PACGIT_ROOT/bin"
