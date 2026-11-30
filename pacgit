@@ -26,7 +26,7 @@ case "$CMD" in
 	-Syu|--update) exec bash "$PACGIT_BIN/update.sh" "$@" ;;
 	-R|--remove)   exec bash "$PACGIT_BIN/remove.sh" "${@:2}" ;;
 	-Q|--query)    exec bash "$PACGIT_BIN/query.sh" "$@" ;;
-	-r|--run)      exec bash "$PACGIT_BIN/run.sh" "${@:2}" ;;
+	--run)         exec bash "$PACGIT_BIN/run.sh" "${@:2}" ;;
 	""|" ")        echo "Nothing..."  ;;
 	*)
 		MODULE_PATH="$PACGIT_MODULE/$1.sh"
