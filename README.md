@@ -27,7 +27,7 @@ curl -sL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | bas
 | `pacgit -Syu` | Update all installed repositories | `pacgit -Syu` |
 | `pacgit -R <repo>` | Remove a repository | `pacgit -R pacgit` |
 | `pacgit -Q` | List installed repositories | `pacgit -Q` |
-| `pacgit -r` | Starting a bash script from repositories | `pacgit -r pacgit` |
+| `pacgit --run` | Starting a bash script from repositories | `pacgit --run pacgit` |
 | `pacgit <module>` | Run a custom module | `pacgit module` |
 
 ---
@@ -44,4 +44,3 @@ pacgit <module_name>
 | :--- | :--- | :--- |
 | `pacgit module <add \| rm \| ls> <repo> <module>` | Manage external modules from installed repositories | `pacgit module add pacgit help` |
 | `pacgit help <module>` | Print module documentation from `modules/help` | `pacgit help module` |
-
