@@ -4,7 +4,7 @@ AUTHOR="$2"
 REPO="$3"
 BRANCH="$4"
 
-if [ "$2" == "module-extra" ]; then
+if [ "$2/$3" == "AxK248/module-extra" ]; then
         git clone -b module-extra https://github.com/AxK248/pacgit "$PACGIT_REPOS/module-extra"
         exit 0
 fi
