@@ -5,7 +5,7 @@ MODULE_PACKAGE="$2"
 MODULE_INSTALL="$PACGIT_REPOS/$MODULE_REPO"
 
 if [[ -z "$MODULE_REPO" ]]; then
-    echo "WARNING: No chosen repository. Use: pacgit -r <repo> [file.sh]"
+    echo "WARNING: No chosen repository. Use: pacgit --run <repo> [file.sh]"
     exit 1
 fi
 
@@ -43,13 +43,15 @@ if [[ ! -f "$MODULE_INSTALL/pacgit.sh" ]]; then
 fi
 
 echo "=== Preview: pacgit.sh from $MODULE_REPO ==="
+echo
 cat "$MODULE_INSTALL/pacgit.sh"
+echo
 echo "============================================"
 
 read -p "Do you want to start this package? [y/N]: " standard
 
 case "$standard" in
-    [yY]|[yY][eE][sS])
+    y|yes)
         echo "Starting script..."
         cd "$MODULE_INSTALL" && bash "pacgit.sh" "${@:2}"
         ;;
