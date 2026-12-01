@@ -2,7 +2,6 @@
 
 MODULE="$1"
 
-# Вспомогательная функция для получения пути к .help из пустышки
 get_stub_help() {
     local orig_sh
     orig_sh=$(grep "^exec bash" "$1" | cut -d'"' -f2)
@@ -16,7 +15,7 @@ if [[ -z "$MODULE" ]]; then
 
     case "$ALLHELP" in
         [yY]|[yY][eE][sS])
-            for file in "$MODULE_HELP"/*.help; do
+            for file in "$PACGIT_MODULE_HELP"/*.help; do
                 [[ -f "$file" ]] || continue
                 echo "=== Help for: $(basename "$file" .help) ==="
                 cat "$file"
@@ -40,7 +39,7 @@ if [[ -z "$MODULE" ]]; then
     exit 0
 fi
 
-SYS_HELP="$MODULE_HELP/$MODULE.help"
+SYS_HELP="$PACGIT_MODULE_HELP/$MODULE.help"
 STUB_FILE="$PACGIT_MODULE/$MODULE.sh"
 
 if [[ -f "$SYS_HELP" ]]; then
