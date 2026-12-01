@@ -11,6 +11,9 @@ echo
 for dir in "$PACGIT_REPOS"/*/; do
 	if [ -d "$dir/.git" ]; then
 		NAME=$(basename "$dir")
-		echo "$NAME"
+		BRANCH=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
+		COMMIT=$(git -C "$dir" rev-parse --short HEAD 2>/dev/null)
+		URL=$(git -C "$dir" remote get-url origin 2>/dev/null)
+		echo "$NAME ("$COMMIT") --> '$BRANCH' in '$URL'"
 	fi
 done
