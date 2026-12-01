@@ -59,7 +59,6 @@ then
 			bash "$PACGIT_REPOS/module-extra/pacgit.sh"
 			;;
 	esac
-	echo "WARNING: for working pacgit command please add file to /usr/local/bin"
 	ln -s "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
 	ln -s "$PACGIT_ROOT/repos" "$HOME/repos-pacgit"
 	ln -s "$PACGIT_ROOT/modules" "$HOME/modules-pacgit"
