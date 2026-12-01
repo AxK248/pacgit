@@ -59,9 +59,9 @@ then
 			bash "$PACGIT_REPOS/module-extra/pacgit.sh"
 			;;
 	esac
-	ln -s "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
-	ln -s "$PACGIT_ROOT/repos" "$HOME/repos-pacgit"
-	ln -s "$PACGIT_ROOT/modules" "$HOME/modules-pacgit"
+	ln -sfn "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
+	ln -sfn "$PACGIT_ROOT/repos" "$HOME/repos-pacgit"
+	ln -sfn "$PACGIT_ROOT/modules" "$HOME/modules-pacgit"
 	sudo ln -sfn "$PACGIT_ROOT/bin/pacgit" "/usr/local/bin/pacgit"
 	sudo ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "/usr/local/bin/gitpac"
 	echo "Installing complete!"
