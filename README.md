@@ -23,7 +23,7 @@ curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | b
 
 | Command | Description | Example |
 | :--- | :--- | :--- |
-| `pacgit -S <user> <repo> [branch]` | Install a repository | `pacgit -S AxK248 pacgit module-extra` |
+| `pacgit -S <user> <repo> [branch]` | Install a repository | `pacgit -S AxK248 pacgit main` |
 | `pacgit -Syu` | Update all installed repositories | `pacgit -Syu` |
 | `pacgit -R <repo>` | Remove a repository | `pacgit -R pacgit` |
 | `pacgit -Q` | List installed repositories | `pacgit -Q` |
@@ -44,3 +44,4 @@ pacgit <module_name>
 | :--- | :--- | :--- |
 | `pacgit module <add \| rm \| ls> <repo> <module>` | Manage external modules from installed repositories | `pacgit module add pacgit help` |
 | `pacgit help <module>` | Print module documentation from `modules/help` | `pacgit help module` |
+| `pacgit reset <repo>` | Restore reposetory to default (branch saves, reset only your local changes) | `pacgit reset pacgit` 
