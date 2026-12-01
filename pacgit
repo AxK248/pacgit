@@ -17,8 +17,10 @@ if [[ -z $PACGIT_ROOT ]]; then
 fi
 export PACGIT_MODULE="$PACGIT_ROOT/modules"
 export PACGIT_REPOS="$PACGIT_ROOT/repos"
+export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
 
 mkdir -p "$PACGIT_REPOS"
+mkdir -p "$PACGIT_MODULE_HELP"
 
 
 case "$CMD" in
