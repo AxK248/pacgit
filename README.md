@@ -14,7 +14,7 @@ A lightweight CLI tool that lets you manage GitHub repositories using familiar `
 
 ### Linux & Windows (Git Bash)
 ```bash
-curl -sL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | bash
+curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | bash
 ```
 
 ---
