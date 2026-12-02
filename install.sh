@@ -15,6 +15,8 @@ mkdir -p "$PACGIT_ROOT/modules"
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
 	clear
 	echo "Installing pacgit on Windows (Git Bash)"
+	rm -rf "$PACGIT_ROOT/repos/kernel"
+	rm -rf "$PACGIT_ROOT/repos/windows"
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	git clone -b windows $URL "$PACGIT_ROOT/repos/windows"
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\bin" "%USERPROFILE%\\.pacgit\\repos\\kernel""
@@ -30,6 +32,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 			;;
 		*)
 			echo "Installing module-extra..."
+			rm -rf "$PACGIT_ROOT/repos/module-extra"
 			git clone -b module-extra "$URL" "$PACGIT_ROOT/repos/module-extra"
 
 			export PACGIT_REPOS="$PACGIT_ROOT/repos"
@@ -42,6 +45,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 elif [[ "$OSTYPE" == "linux-gnu"* ]];
 then
 	echo "Installing pacgit on Linux"
+	rm -rf "$PACGIT_ROOT/repos/kernel"
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	chmod +x "$PACGIT_ROOT/repos/kernel/pacgit"
 	touch "$PACGIT_ROOT/repos/windows/useless-folder"
@@ -52,6 +56,7 @@ then
 			;;
 		*)
 			echo "Installing module-extra..."
+			rm -rf "$PACGIT_ROOT/repos/module-extra"
 			git clone -b module-extra "$URL" "$PACGIT_ROOT/repos/module-extra"
 
 			export PACGIT_REPOS="$PACGIT_ROOT/repos"
