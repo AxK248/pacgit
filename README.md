@@ -1,7 +1,7 @@
 # PacGit — PACkage manager for GIThub
 
 ![License](https://img.shields.io/github/license/AxK248/pacgit)
-![Shell](https://img.shields.io/badge/lauguage-Bash-green.svg)
+![Shell](https://img.shields.io/badge/language-Bash-green.svg)
 ![Rolling-Release](https://img.shields.io/badge/release-rolling-brightgreen.svg)
 
 A lightweight CLI tool that lets you manage GitHub repositories using familiar `pacman` / `yay` syntax.
