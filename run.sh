@@ -5,7 +5,7 @@ MODULE_PACKAGE="$2"
 MODULE_INSTALL="$PACGIT_REPOS/$MODULE_REPO"
 
 if [[ -z "$MODULE_REPO" ]]; then
-    echo "WARNING: No chosen repository. Use: pacgit --run <repo> [file.sh]"
+    echo "Usage: pacgit --run <repo> [file.sh]"
     exit 1
 fi
 

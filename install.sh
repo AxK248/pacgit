@@ -10,7 +10,7 @@ if [ "$2/$3" == "AxK248/module-extra" ]; then
 fi
 
 if [ -z "$AUTHOR" ] || [ -z "$REPO" ]; then
-        echo "Author and/or repository from github not printed. For installing use: pacgit -S <author> <repo> [branch]"
+        echo "Usage: pacgit -S <author> <repo> [branch]"
         exit 1
 fi
 

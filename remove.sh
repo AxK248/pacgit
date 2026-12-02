@@ -2,7 +2,7 @@
 
 
 if [ $# -eq 0 ]; then
-	echo "Using: pacgit -R <repo_name> [repo_name]"
+	echo "Usage: pacgit -R <repo_name> [repo_name]"
 	exit 1
 fi
 
