@@ -62,8 +62,8 @@ then
 	ln -sfn "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
 	ln -sfn "$PACGIT_ROOT/repos" "$HOME/repos-pacgit"
 	ln -sfn "$PACGIT_ROOT/modules" "$HOME/modules-pacgit"
-	sudo ln -sfn "$PACGIT_ROOT/bin/pacgit" "/usr/local/bin/pacgit"
-	sudo ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "/usr/local/bin/gitpac"
+	sudo ln -sfn "$PACGIT_ROOT/bin/pacgit" "/usr/local/bin/pacgit" < /dev/tty
+	sudo ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "/usr/local/bin/gitpac" < /dev/tty
 	echo "Installing complete!"
 	exit 0
 fi
