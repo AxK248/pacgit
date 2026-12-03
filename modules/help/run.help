@@ -1,0 +1,5 @@
+The `run` module is an extended version of the `pacgit --run` function;
+it is inserted between `pacgit` and `<repo>` changing the syntax from
+   `pacgit <repo> [file on bash]` 
+to
+   `pacgit <shell> <repo> [file]`.
