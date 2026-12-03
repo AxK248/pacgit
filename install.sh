@@ -19,6 +19,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	rm -rf "$PACGIT_ROOT/repos/windows"
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	git clone -b windows $URL "$PACGIT_ROOT/repos/windows"
+	chmod +x "$PACGIT_ROOT/repos/windows/pacgit" "$PACGIT_ROOT/repos/windows/gitpac"
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\bin" "%USERPROFILE%\\.pacgit\\repos\\kernel""
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\windows" "%USERPROFILE%\\.pacgit\\repos\\windows""
 	cmd.exe //c "mklink /J "%USERPROFILE%\\repos-pacgit" "%USERPROFILE%\\.pacgit\\repos""
@@ -72,3 +73,5 @@ then
 	echo "Installing complete!"
 	exit 0
 fi
+
+echo "WARNING: script can't get about your system."
