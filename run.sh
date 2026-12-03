@@ -5,11 +5,10 @@ MODULE_PACKAGE="$2"
 MODULE_INSTALL="$PACGIT_REPOS/$MODULE_REPO"
 
 if [[ -z "$MODULE_REPO" ]]; then
-    echo "Usage: pacgit --run <repo> [file.sh]"
+    echo "Usage: pacgit --run <repo> [file on bash]"
     exit 1
 fi
 
-# 1. Если имя файла указали — ищем и запускаем его
 if [[ -n "$MODULE_PACKAGE" ]]; then
     TARGET_FILE="$MODULE_INSTALL/$MODULE_PACKAGE"
     if [[ ! -f "$TARGET_FILE" ]]; then
@@ -36,7 +35,6 @@ if [[ -n "$MODULE_PACKAGE" ]]; then
     fi
 fi
 
-# 2. Если имя файла НЕ указали — запускаем стандартный pacgit.sh
 if [[ ! -f "$MODULE_INSTALL/pacgit.sh" ]]; then
     echo "ERROR: Default 'pacgit.sh' not found in '$MODULE_REPO'"
     exit 1
