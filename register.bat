@@ -1,17 +1,12 @@
 @echo off
-set "NEW_PATH=%USERPROFILE%\.pacgit\repos\windows"
-set "USER_PATH="
-
-for /f "tokens=2*" %%A in ('reg query "HKCU\Environment" /v Path 2^>nul ^| find /i "Path"') do set "USER_PATH=%%B"
-
-echo ";%USER_PATH%;" | find /i ";%NEW_PATH%;" >nul
-if errorlevel 1 (
-    if defined USER_PATH (
-        setx PATH "%USER_PATH%;%NEW_PATH%"
-    ) else (
-        setx PATH "%NEW_PATH%"
-    )
-    echo PATH Added
-) else (
-    echo PATH added before.
-)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$newPath = Join-Path $env:USERPROFILE '.pacgit\repos\windows';" ^
+  "$current = [Environment]::GetEnvironmentVariable('Path', 'User');" ^
+  "$paths = if ($current) { $current -split ';' | Where-Object { $_ -ne '' } } else { @() };" ^
+  "if ($paths -notcontains $newPath) {" ^
+  "  $updated = ($paths + $newPath) -join ';';" ^
+  "  [Environment]::SetEnvironmentVariable('Path', $updated, 'User');" ^
+  "  Write-Host 'PATH Added'" ^
+  "} else {" ^
+  "  Write-Host 'PATH added before.'" ^
+  "}"
