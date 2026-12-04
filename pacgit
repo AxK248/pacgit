@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-bash $HOME/.pacgit/bin/pacgit $@
+bash $USERPROFILE/.pacgit/bin/pacgit $@
