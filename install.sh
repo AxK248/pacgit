@@ -12,7 +12,7 @@ URL="https://github.com/AxK248/pacgit"
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
 	clear
 	echo "Installing pacgit on Windows (Git Bash)"
-	PACGIT_ROOT="$USERPROFILE/.pacgit"
+	PACGIT_ROOT="$USERPROFILE/.local/pacgit"
 	mkdir -p "$PACGIT_ROOT/repos/kernel"
 	mkdir -p "$PACGIT_ROOT/repos/windows"
 	mkdir -p "$PACGIT_ROOT/modules"
@@ -21,11 +21,8 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	git clone -b windows $URL "$PACGIT_ROOT/repos/windows"
 	chmod +x "$PACGIT_ROOT/repos/windows/pacgit" "$PACGIT_ROOT/repos/windows/gitpac"
-	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\bin" "%USERPROFILE%\\.pacgit\\repos\\kernel""
-	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\windows" "%USERPROFILE%\\.pacgit\\repos\\windows""
-	cmd.exe //c "mklink /J "%USERPROFILE%\\repos-pacgit" "%USERPROFILE%\\.pacgit\\repos""
-	cmd.exe //c "mklink /J "%USERPROFILE%\\modules-pacgit" "%USERPROFILE%\\.pacgit\\modules""
-	cmd.exe //c "attrib +h "%USERPROFILE%\\.pacgit""
+	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\bin" "%USERPROFILE%\\.local\\pacgit\\repos\\kernel""
+	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\windows" "%USERPROFILE%\\.local\\pacgit\\repos\\windows""
 	cmd.exe //c "%USERPROFILE%\\.pacgit\\windows\\register.bat"
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in
@@ -47,7 +44,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 elif [[ "$OSTYPE" == "linux-gnu"* ]];
 then
 	echo "Installing pacgit on Linux"
-	PACGIT_ROOT="$HOME/.pacgit"
+	PACGIT_ROOT="$HOME/.local/pacgit"
 	mkdir -p "$PACGIT_ROOT/repos/kernel"
 	mkdir -p "$PACGIT_ROOT/repos/windows"
 	mkdir -p "$PACGIT_ROOT/modules"
@@ -71,8 +68,6 @@ then
 			;;
 	esac
 	ln -sfn "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
-	ln -sfn "$PACGIT_ROOT/repos" "$HOME/repos-pacgit"
-	ln -sfn "$PACGIT_ROOT/modules" "$HOME/modules-pacgit"
 	echo "For adding commands in your terminal, we will use root."
 	sudo ln -sfn "$PACGIT_ROOT/bin/pacgit" "/usr/local/bin/pacgit" < /dev/tty
 	sudo ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "/usr/local/bin/gitpac" < /dev/tty
