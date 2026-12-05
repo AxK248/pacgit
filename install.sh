@@ -6,16 +6,16 @@ if [ -z "$BASH_VERSION" ]; then
 fi
 
 
-PACGIT_ROOT="$HOME/.pacgit"
 URL="https://github.com/AxK248/pacgit"
-mkdir -p "$PACGIT_ROOT/repos/kernel"
-mkdir -p "$PACGIT_ROOT/repos/windows"
-mkdir -p "$PACGIT_ROOT/modules"
+
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
 	clear
 	echo "Installing pacgit on Windows (Git Bash)"
 	PACGIT_ROOT="$USERPROFILE/.pacgit"
+	mkdir -p "$PACGIT_ROOT/repos/kernel"
+	mkdir -p "$PACGIT_ROOT/repos/windows"
+	mkdir -p "$PACGIT_ROOT/modules"
 	rm -rf "$PACGIT_ROOT/repos/kernel"
 	rm -rf "$PACGIT_ROOT/repos/windows"
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
@@ -47,6 +47,10 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 elif [[ "$OSTYPE" == "linux-gnu"* ]];
 then
 	echo "Installing pacgit on Linux"
+	PACGIT_ROOT="$HOME/.pacgit"
+	mkdir -p "$PACGIT_ROOT/repos/kernel"
+	mkdir -p "$PACGIT_ROOT/repos/windows"
+	mkdir -p "$PACGIT_ROOT/modules"
 	rm -rf "$PACGIT_ROOT/repos/kernel"
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	chmod +x "$PACGIT_ROOT/repos/kernel/pacgit"

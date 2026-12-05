@@ -5,7 +5,6 @@ if [ -z "$BASH_VERSION" ]; then
 	exec bash "$0" "$@"
 fi
 
-PACGIT_ROOT="$HOME/.pacgit"
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
 	clear
@@ -20,6 +19,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 elif [[ "$OSTYPE" == "linux-gnu"* ]];
 then
 	echo "Removing pacgit on Linux"
+	PACGIT_ROOT="$HOME/.pacgit"
 	rm -rf "$PACGIT_ROOT"
 	rm -rf "$HOME/repos-pacgit"
 	rm -rf "$HOME/modules-pacgit"

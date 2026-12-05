@@ -12,11 +12,14 @@ A lightweight CLI tool that lets you manage GitHub repositories using familiar `
 
 ## 📦 Installation
 
-### Linux & Windows (Git Bash)
+### Linux & Windows (Git Bash) Installer
 ```bash
 curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | bash
 ```
-
+### Linux & Windows (Git Bash) Uninstaller
+```bash
+curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/uninstall.sh" | bash
+```
 ---
 
 ## 🚀 Usage
