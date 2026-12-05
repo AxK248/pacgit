@@ -12,7 +12,7 @@ URL="https://github.com/AxK248/pacgit"
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
 	clear
 	echo "Installing pacgit on Windows (Git Bash)"
-	PACGIT_ROOT="$USERPROFILE/.local/pacgit"
+	PACGIT_ROOT="$USERPROFILE/.local/share/pacgit"
 	mkdir -p "$PACGIT_ROOT/repos/kernel"
 	mkdir -p "$PACGIT_ROOT/repos/windows"
 	mkdir -p "$PACGIT_ROOT/modules"
@@ -21,9 +21,9 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	git clone -b windows $URL "$PACGIT_ROOT/repos/windows"
 	chmod +x "$PACGIT_ROOT/repos/windows/pacgit" "$PACGIT_ROOT/repos/windows/gitpac"
-	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\bin" "%USERPROFILE%\\.local\\pacgit\\repos\\kernel""
-	cmd.exe //c "mklink /J "%USERPROFILE%\\.pacgit\\windows" "%USERPROFILE%\\.local\\pacgit\\repos\\windows""
-	cmd.exe //c "%USERPROFILE%\\.pacgit\\windows\\register.bat"
+	cmd.exe //c "mklink /J "%USERPROFILE%\\.local\\share\\pacgit\\bin" "%USERPROFILE%\\.local\\share\\pacgit\\repos\\kernel""
+	cmd.exe //c "mklink /J "%USERPROFILE%\\.local\\share\\pacgit\\windows" "%USERPROFILE%\\.local\\share\\pacgit\\repos\\windows""
+	cmd.exe //c "%USERPROFILE%\\.local\\share\\pacgit\\windows\\register.bat"
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in
 		n|no)
@@ -44,7 +44,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 elif [[ "$OSTYPE" == "linux-gnu"* ]];
 then
 	echo "Installing pacgit on Linux"
-	PACGIT_ROOT="$HOME/.local/pacgit"
+	PACGIT_ROOT="$HOME/.local/share/pacgit"
 	mkdir -p "$PACGIT_ROOT/repos/kernel"
 	mkdir -p "$PACGIT_ROOT/repos/windows"
 	mkdir -p "$PACGIT_ROOT/modules"
