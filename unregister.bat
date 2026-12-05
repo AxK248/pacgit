@@ -1,6 +1,6 @@
 @echo off
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$target = (Join-Path $env:USERPROFILE '.pacgit\repos\windows').TrimEnd('\');" ^
+  "$target = (Join-Path $env:USERPROFILE '.local\pacgit\repos\windows').TrimEnd('\');" ^
   "$current = [Environment]::GetEnvironmentVariable('Path', 'User');" ^
   "if ($current) {" ^
   "  $paths = $current -split ';' | Where-Object { $_ -ne '' };" ^
