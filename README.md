@@ -25,7 +25,7 @@ curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | b
 | :--- | :--- | :--- |
 | `pacgit -S <user> <repo> [branch]` | Install a repository | `pacgit -S AxK248 pacgit main` |
 | `pacgit -Syu` | Update all installed repositories | `pacgit -Syu` |
-| `pacgit -Su <repos>` | Update printed repositories | `pacgit -Su kernel` |
+| `pacgit -Su <repos>` | Update specified repositories | `pacgit -Su kernel` |
 | `pacgit -R <repos>` | Remove a repository | `pacgit -R pacgit` |
 | `pacgit -Q` | List installed repositories | `pacgit -Q` |
 | `pacgit --run` | Starting a bash script from repositories | `pacgit --run pacgit` |
