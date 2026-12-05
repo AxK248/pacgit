@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-bash $USERPROFILE/.local/pacgit/repos/kernel/pacgit $@
+bash $USERPROFILE/.local/share/pacgit/repos/kernel/pacgit $@
