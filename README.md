@@ -49,4 +49,4 @@ pacgit <module_name>
 | `pacgit module <add \| rm \| ls> <repo> <module>` | Manage external modules from installed repositories | `pacgit module add pacgit help` |
 | `pacgit help <module>` | Print module documentation from `modules/help` | `pacgit help module` |
 | `pacgit reset <repo>` | Restore repository to default (branch saves, reset only your local changes) | `pacgit reset pacgit` |
-| `pacgit run <shell> <repo> <file \| path to file from repo>` | Run a script from repositories with every shell | `pacgit run bash kernel pacgit` |
+| `pacgit run <shell> <repo> <file \| path to file from repo>` | Run a script from repositories with any shell | `pacgit run bash kernel pacgit` |
