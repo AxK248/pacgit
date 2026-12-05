@@ -25,7 +25,8 @@ curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/install.sh" | b
 | :--- | :--- | :--- |
 | `pacgit -S <user> <repo> [branch]` | Install a repository | `pacgit -S AxK248 pacgit main` |
 | `pacgit -Syu` | Update all installed repositories | `pacgit -Syu` |
-| `pacgit -R <repo>` | Remove a repository | `pacgit -R pacgit` |
+| `pacgit -Su <repos>` | Update printed repositories | `pacgit -Su kernel` |
+| `pacgit -R <repos>` | Remove a repository | `pacgit -R pacgit` |
 | `pacgit -Q` | List installed repositories | `pacgit -Q` |
 | `pacgit --run` | Starting a bash script from repositories | `pacgit --run pacgit` |
 | `pacgit <module>` | Run a custom module | `pacgit module` |
@@ -44,4 +45,5 @@ pacgit <module_name>
 | :--- | :--- | :--- |
 | `pacgit module <add \| rm \| ls> <repo> <module>` | Manage external modules from installed repositories | `pacgit module add pacgit help` |
 | `pacgit help <module>` | Print module documentation from `modules/help` | `pacgit help module` |
-| `pacgit reset <repo>` | Restore repository to default (branch saves, reset only your local changes) | `pacgit reset pacgit` 
+| `pacgit reset <repo>` | Restore repository to default (branch saves, reset only your local changes) | `pacgit reset pacgit` |
+| `pacgit run <shell> <repo> <file \| path to file from repo>` | Run a script from repositories with every shell | `pacgit run bash kernel pacgit` |
