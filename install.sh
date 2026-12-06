@@ -52,7 +52,7 @@ then
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	chmod +x "$PACGIT_ROOT/repos/kernel/pacgit"
 	ln -sfn "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
-		LOCAL_BIN="$HOME/.local/bin"
+	LOCAL_BIN="$HOME/.local/bin"
 	mkdir -p "$LOCAL_BIN"
 	ln -sfn "$PACGIT_ROOT/bin/pacgit" "$LOCAL_BIN/pacgit"
 	ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "$LOCAL_BIN/gitpac"
@@ -74,6 +74,7 @@ then
 		fi
 
 		grep -qxF "$LINE" "$RC_FILE" 2>/dev/null || echo "$LINE" >> "$RC_FILE"
+		export PATH="$HOME/.local/bin:$PATH"
 		echo "Added $LOCAL_BIN to $RC_FILE. Restart your terminal or run: source $RC_FILE"
 	fi
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
