@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-MODULE_REPO="$1"
-MODULE_PACKAGE="$2"
+MODULE_REPO="$2"
+MODULE_PACKAGE="$3"
 MODULE_INSTALL="$PACGIT_REPOS/$MODULE_REPO"
 
 if [[ -z "$MODULE_REPO" ]]; then

@@ -1,84 +1,38 @@
 #!/usr/bin/env bash
 
-update_release() {
-	local dir="${1%/}"
-	local repo_name=$(basename "$dir")
-	local slug=$(cat "$dir/.pacgit/source.txt" 2>/dev/null)
-	local marker=$(find "$dir/.pacgit" -maxdepth 1 -name "*.txt" ! -name "source.txt" | head -n 1)
-	local current_asset=$(basename "$marker" .txt)
-
-	if [[ -z "$slug" || -z "$current_asset" ]]; then
-		echo "-> Metadata missing for $repo_name"
-		return
-	fi
-
-	echo "-> Checking release for $repo_name ($slug)..."
-	local api_url="https://github.com"
-	local latest_assets=$(curl -sL "$api_url" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4 | xargs -n1 basename 2>/dev/null)
-
-	if [[ -z "$latest_assets" ]]; then
-		echo "   WARNING: Failed to fetch releases for $slug"
-		return
-	fi
-
-	if echo "$latest_assets" | grep -Fxq "$current_asset"; then
-		echo "   Already up to date ($current_asset)."
-	else
-		echo "   :: New release found! (Old: $current_asset)"
-		bash "$PACGIT_BIN/install-bin.sh" -Sb "$slug"
-	fi
-}
-
-if [[ "$1" == "-Syu" ]] || [[ "$1" == "--update" && $# -eq 1 ]]; then
-	echo ":: Sync all cloned repositories in $PACGIT_REPOS..."
-	for dir in "$PACGIT_REPOS"/*/; do
-		if [ -d "$dir/.git" ]; then
-			echo "-> Updating $(basename "$dir")..."
-			git -C "$dir" pull
-		fi
-	done
-
-	echo ":: Sync all binary releases in $PACGIT_REPOS..."
-	for dir in "$PACGIT_REPOS"/*/; do
-		if [ -d "$dir/.pacgit" ]; then
-			update_release "$dir"
-		fi
-	done
+QUIET=false
+if [ "$1" == "-Qq" ] || [ "$2" == "-q" ]; then
+	QUIET=true
 fi
 
-if [[ "$1" == "-Su" ]] || [[ "$1" == "--update" && $# -gt 1 ]]; then
-	shift
-	if [[ $# -eq 0 ]]; then
-		echo "WARNING: print name of repositories."
-		exit 1
-	fi
+if [ -z "$(ls -A "$PACGIT_REPOS")" ]; then
+	[ "$QUIET" = false ] && echo "No installed repositories found"
+	exit 0
+fi
 
-	echo ":: Sync specified repositories in $PACGIT_REPOS..."
-	for repo in "$@"; do
-		dir="$PACGIT_REPOS/$repo"
-		if [[ -d "$dir/.git" ]]; then
-			echo "-> Updating $repo..."
-			git -C "$dir" pull
+[ "$QUIET" = false ] && echo
+
+for dir in "$PACGIT_REPOS"/*/; do
+	[ -d "$dir" ] || continue
+	NAME=$(basename "$dir")
+
+	if [ -d "$dir/.git" ]; then
+		if [ "$QUIET" = true ]; then
+			echo "$NAME"
 		else
-			echo "-> Repository $repo not found in $PACGIT_REPOS"
+			BRANCH=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
+			COMMIT=$(git -C "$dir" rev-parse --short HEAD 2>/dev/null)
+			URL=$(git -C "$dir" remote get-url origin 2>/dev/null)
+			echo "$NAME ($COMMIT) --> '$BRANCH' in '$URL'"
 		fi
-	done
-fi
-
-if [[ "$1" == "-Sub" ]] || [[ "$1" == "--update-bin" ]]; then
-	shift
-	if [[ $# -eq 0 ]]; then
-		echo "WARNING: print name of release repositories."
-		exit 1
-	fi
-
-	echo ":: Sync specified binary releases in $PACGIT_REPOS..."
-	for repo in "$@"; do
-		dir="$PACGIT_REPOS/$repo"
-		if [[ -d "$dir/.pacgit" ]]; then
-			update_release "$dir"
+	elif [ -d "$dir/.pacgit" ]; then
+		if [ "$QUIET" = true ]; then
+			echo "$NAME"
 		else
-			echo "-> Release repository $repo not found in $PACGIT_REPOS"
+			SOURCE=$(cat "$dir/.pacgit/source.txt" 2>/dev/null)
+			MARKER=$(find "$dir/.pacgit" -maxdepth 1 -name "*.txt" ! -name "source.txt" | head -n 1)
+			ASSET=$(basename "$MARKER" .txt)
+			echo "$NAME [bin: $ASSET] --> 'https://github.com/$SOURCE'"
 		fi
-	done
-fi
+	fi
+done

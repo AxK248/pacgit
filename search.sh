@@ -5,6 +5,7 @@ if [ $# -eq 0 ]; then
 	exit 1
 fi
 
+
 QUERY="${*// /+}"
 LIMIT=15
 URL="https://api.github.com/search/repositories?q=${QUERY}&per_page=$LIMIT"

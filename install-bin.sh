@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-shift # убираем флаг -Sb
+shift
 
 if [ $# -eq 0 ]; then
 	echo "Usage: pacgit -Sb <author/repo | author repo>"
@@ -21,7 +21,6 @@ install_one_bin() {
 	local RESPONSE
 	RESPONSE=$(curl -sL -H "Accept: application/vnd.github+json" "$API_URL")
 
-	# Проверяем, не вернул ли GitHub ошибку (например, 404 Not Found или rate limit)
 	if echo "$RESPONSE" | grep -q '"message":'; then
 		local MSG
 		MSG=$(echo "$RESPONSE" | grep -m1 '"message":' | cut -d'"' -f4)
@@ -29,7 +28,6 @@ install_one_bin() {
 		return 1
 	fi
 
-	# Достаем прямые ссылки на скачивание ассетов
 	local URLS=()
 	while IFS= read -r line; do
 		[ -n "$line" ] && URLS+=("$line")
@@ -59,18 +57,37 @@ install_one_bin() {
 	ASSET_NAME=$(basename "$SELECTED_URL")
 	local TARGET_DIR="$PACGIT_REPOS/$REPO"
 
-	# Очищаем старую версию (если есть) и создаем структуру заново
 	rm -rf "$TARGET_DIR"
 	mkdir -p "$TARGET_DIR/.pacgit"
 
-	echo ":: Downloading $ASSET_NAME..."
-	if ! curl -fL --progress-bar "$SELECTED_URL" -o "$TARGET_DIR/$ASSET_NAME"; then
-		echo "ERROR: Failed to download $ASSET_NAME."
+	echo "[::] Downloading $ASSET_NAME..."
+	curl -fL --progress-bar "$SELECTED_URL" -o "$TARGET_DIR/$ASSET_NAME" 2>&1 \
+		| stdbuf -o0 tr '\r' '\n' \
+		| awk '
+			/#+/ {
+				match($0, /#+/)
+				len = RLENGTH
+				pct = int((len / 72) * 100)
+				if (pct > 100) pct = 100
+				filled = int((pct * 30) / 100)
+				bar = ""
+				for (i = 0; i < 30; i++) {
+					if (i < filled) bar = bar "="
+					else if (i == filled && pct < 100) bar = bar ">"
+					else bar = bar " "
+				}
+				printf "\r  [%s] %3d%%", bar, pct
+				fflush()
+			}
+			END { printf "\n" }
+		'
+
+	if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+		echo "[!] Failed to download $ASSET_NAME."
 		rm -rf "$TARGET_DIR"
 		return 1
 	fi
 
-	# Записываем метаданные в .pacgit
 	echo "$AUTHOR/$REPO" > "$TARGET_DIR/.pacgit/source.txt"
 	touch "$TARGET_DIR/.pacgit/$ASSET_NAME.txt"
 
@@ -94,12 +111,8 @@ install_one_bin() {
 			if command -v unzip >/dev/null 2>&1; then
 				unzip -q "$ASSET_NAME" && rm -f "$ASSET_NAME"
 			else
-				# Запасной вариант для Windows Git Bash, если unzip не установлен
 				powershell.exe -NoProfile -Command "Expand-Archive -Path '$ASSET_NAME' -DestinationPath '.' -Force" && rm -f "$ASSET_NAME"
 			fi
-			;;
-		*)
-			chmod +x "$ASSET_NAME" 2>/dev/null
 			;;
 				*.rar)
 			echo ":: Extracting rar..."
@@ -119,12 +132,24 @@ install_one_bin() {
 				echo "WARNING: '7z' not found. Archive kept as $ASSET_NAME."
 			fi
 			;;
+		*.exe|*.AppImage)
+			chmod +x "$ASSET_NAME" 2>/dev/null
+			read -p "[::] Do you want to run $ASSET_NAME now? [y/N]: " RUN_CHOICE
+			case "$RUN_CHOICE" in
+				[yY]|[yY][eE][sS])
+					echo "[->] Starting $ASSET_NAME..."
+					"./$ASSET_NAME" &
+					;;
+			esac
+			;;
+		*)
+			chmod +x "$ASSET_NAME" 2>/dev/null
+			;;
 	esac
 
 	echo ":: Installed $REPO ($ASSET_NAME) into $TARGET_DIR!"
 }
 
-# Поддержка как слитного формата (user/repo1 user/repo2), так и классического (user repo)
 if [[ "$1" == */* ]]; then
 	for pkg in "$@"; do
 		AUTHOR="${pkg%%/*}"
