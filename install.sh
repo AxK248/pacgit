@@ -41,7 +41,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	esac
 	echo "Complete installing"
 	exit 0
-elif [[ "$OSTYPE" == "linux-gnu"* ]];
+elif [[ "$OSTYPE" == "linux"* ]];
 then
 	echo "Installing pacgit on Linux"
 	PACGIT_ROOT="$HOME/.local/share/pacgit"
