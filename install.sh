@@ -50,23 +50,7 @@ then
 	rm -rf "$PACGIT_ROOT/repos/kernel"
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	chmod +x "$PACGIT_ROOT/repos/kernel/pacgit"
-	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
-	case "$EXTRAS" in
-		n|no)
-			echo "Skipping module-extra."
-			;;
-		*)
-			echo "Installing module-extra..."
-			rm -rf "$PACGIT_ROOT/repos/module-extra"
-			git clone -b module-extra "$URL" "$PACGIT_ROOT/repos/module-extra"
-
-			export PACGIT_REPOS="$PACGIT_ROOT/repos"
-			export PACGIT_MODULE="$PACGIT_ROOT/modules"
-			bash "$PACGIT_REPOS/module-extra/pacgit.sh"
-			;;
-	esac
 	ln -sfn "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
-	echo "For adding commands in your terminal, we will use root."
 		LOCAL_BIN="$HOME/.local/bin"
 	mkdir -p "$LOCAL_BIN"
 	ln -sfn "$PACGIT_ROOT/bin/pacgit" "$LOCAL_BIN/pacgit"
@@ -91,6 +75,21 @@ then
 		grep -qxF "$LINE" "$RC_FILE" 2>/dev/null || echo "$LINE" >> "$RC_FILE"
 		echo "Added $LOCAL_BIN to $RC_FILE. Restart your terminal or run: source $RC_FILE"
 	fi
+	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
+	case "$EXTRAS" in
+		n|no)
+			echo "Skipping module-extra."
+			;;
+		*)
+			echo "Installing module-extra..."
+			rm -rf "$PACGIT_ROOT/repos/module-extra"
+			git clone -b module-extra "$URL" "$PACGIT_ROOT/repos/module-extra"
+
+			export PACGIT_REPOS="$PACGIT_ROOT/repos"
+			export PACGIT_MODULE="$PACGIT_ROOT/modules"
+			bash "$PACGIT_REPOS/module-extra/pacgit.sh"
+			;;
+	esac
 	echo "Installing complete!"
 	exit 0
 fi
