@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+
+
+if [ -z "$BASH_VERSION" ]; then
+	exec bash "$0" "$@"
+fi
+
+CMD=$1
+
+
+REAL_SCRIPT="$(readlink -f "${BASH_SOURCE}")"
+if [[ -z $PACGIT_BIN ]]; then
+	export PACGIT_BIN="$(dirname "$REAL_SCRIPT")"
+fi
+if [[ -z $PACGIT_ROOT ]]; then
+	export PACGIT_ROOT="$(cd "$PACGIT_BIN/.." && pwd)"
+fi
+export PACGIT_MODULE="$PACGIT_ROOT/modules"
+export PACGIT_REPOS="$PACGIT_ROOT/repos"
+export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
+if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
+    export PACGIT_OS="windows"
+elif [[ "$OSTYPE" == "linux"* ]]; then
+    export PACGIT_OS="linux"
+else
+	export PACGIT_OS="unknown"
+fi
+
+mkdir -p "$PACGIT_REPOS"
+mkdir -p "$PACGIT_MODULE_HELP"
+
+
+case "$CMD" in
+	-S|--sync)     				exec bash "$PACGIT_BIN/install.sh" "$@" ;;
+	-Sb|--sync-bin)				exec bash "$PACGIT_BIN/install-bin.sh" ;;
+	-Syu|--update|-Su|-Sub) 	exec bash "$PACGIT_BIN/update.sh" "$@" ;;
+	-Ss|--search)				exec bash "$PACGIT_BIN/search.sh" "$@" ;;
+	-R|--remove)   				exec bash "$PACGIT_BIN/remove.sh" "$@" ;;
+	-Q|--query)    				exec bash "$PACGIT_BIN/query.sh" "$@" ;;
+	--run)         				exec bash "$PACGIT_BIN/run.sh" "$@" ;;
+	""|" ")        				echo "Nothing..."  ;;
+	*)
+		MODULE_PATH="$PACGIT_MODULE/$1.sh"
+		if [[ -f $PACGIT_BIN/$1.sh ]]; then
+			exec bash "$PACGIT_BIN/$1.sh"
+		elif [[ -f "$MODULE_PATH" ]]; then
+			exec bash "$MODULE_PATH" "${@:2}"
+		else
+			echo "WARNING: Module '$1' not found"
+			exit 1
+		fi
+		;;
+esac

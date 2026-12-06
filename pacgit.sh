@@ -6,5 +6,6 @@ bash $MODULE_EXTRA_DIR/modules/module.sh add module module-extra
 gitpac module add help module-extra
 gitpac module add reset module-extra
 gitpac module add run module-extra
+gitpac module add su module-extra
 echo "Module-extra installed."
 exit 0
