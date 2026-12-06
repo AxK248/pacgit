@@ -46,12 +46,10 @@ then
 	echo "Installing pacgit on Linux"
 	PACGIT_ROOT="$HOME/.local/share/pacgit"
 	mkdir -p "$PACGIT_ROOT/repos/kernel"
-	mkdir -p "$PACGIT_ROOT/repos/windows"
 	mkdir -p "$PACGIT_ROOT/modules"
 	rm -rf "$PACGIT_ROOT/repos/kernel"
 	git clone -b binarys $URL "$PACGIT_ROOT/repos/kernel"
 	chmod +x "$PACGIT_ROOT/repos/kernel/pacgit"
-	touch "$PACGIT_ROOT/repos/windows/useless-folder"
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in
 		n|no)
