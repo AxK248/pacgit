@@ -49,6 +49,6 @@ EOF
         ;;
 
     *)
-        echo "Usage: pacgit module [add <repo> <module> | ls | rm <module>]"
+        echo "Usage: pacgit module [add <module> <repo> | ls | rm <module>]"
         ;;
 esac
