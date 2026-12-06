@@ -15,8 +15,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	rm -f "$USERPROFILE/pacgit"
 	echo "Complete removing"
 	exit 0
-elif [[ "$OSTYPE" == "linux"* ]];
-then
+elif [[ "$OSTYPE" == "linux"* ]]; then
 	echo "Removing pacgit on Linux"
 	PACGIT_ROOT="$HOME/.local/share/pacgit"
 	rm -rf "$PACGIT_ROOT"
