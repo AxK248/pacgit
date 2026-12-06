@@ -75,4 +75,4 @@ then
 	exit 0
 fi
 
-echo "WARNING: script can't get about your system."
+echo "WARNING: script can't get information about your system."
