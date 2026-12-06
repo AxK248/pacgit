@@ -1,36 +1,27 @@
 #!/usr/bin/env bash
 
+
 if [ -z "$BASH_VERSION" ]; then
 	exec bash "$0" "$@"
 fi
 
-DEBUG_FLAG=""
-if [[ "$1" == "--debug" ]]; then
-	DEBUG_FLAG="-x"
-	shift
-fi
+CMD=$1
 
-CMD="$1"
 
 REAL_SCRIPT="$(readlink -f "${BASH_SOURCE}")"
-export PACGIT_BIN="$HOME/.local/share/pacgit/bin"
-export PACGIT_ROOT="$HOME/.local/share/pacgit"
+if [[ -z $PACGIT_BIN ]]; then
+	export PACGIT_BIN="$(dirname "$REAL_SCRIPT")"
+fi
+if [[ -z $PACGIT_ROOT ]]; then
+	export PACGIT_ROOT="$(cd "$PACGIT_BIN/../.." && pwd)"
+fi
 export PACGIT_MODULE="$PACGIT_ROOT/modules"
 export PACGIT_REPOS="$PACGIT_ROOT/repos"
 export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
-
-if [[ -f "$PACGIT_ROOT/.su" ]]; then
-	export PACGIT_KERNEL="Developer"
-elif [[ -f "$PACGIT_ROOT/.sudo" ]]; then
-	export PACGIT_KERNEL="Custom"
-else
-	export PACGIT_KERNEL="Standard"
-fi
-
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
-	export PACGIT_OS="windows"
-elif [[ "$OSTYPE" == "linux"* ]]; then
-	export PACGIT_OS="linux"
+    export PACGIT_OS="windows"
+elif [[ "$OSTYPE" == "linux_gnu"* ]]; then
+    export PACGIT_OS="linux"
 else
 	export PACGIT_OS="unknown"
 fi
@@ -38,25 +29,22 @@ fi
 mkdir -p "$PACGIT_REPOS"
 mkdir -p "$PACGIT_MODULE_HELP"
 
+
 case "$CMD" in
-	echo)									exec bash echo "$@" ;;
-	-S|--sync)                              exec bash $DEBUG_FLAG "$PACGIT_BIN/install-repo.sh" "$@" ;;
-	-Sb)                                    exec bash $DEBUG_FLAG "$PACGIT_BIN/install-bin.sh" "$@" ;;
-	-Syu|--update|-Su|-Sub|--update-bin)    exec bash $DEBUG_FLAG "$PACGIT_BIN/update.sh" "$@" ;;
-	-Ss|--search)                           exec bash $DEBUG_FLAG "$PACGIT_BIN/search.sh" "${@:2}" ;;
-	-R|--remove)                            exec bash $DEBUG_FLAG "$PACGIT_BIN/remove.sh" "${@:2}" ;;
-	-Q|-Qq|--query)                         exec bash $DEBUG_FLAG "$PACGIT_BIN/query.sh" "$@" ;;
-	--run)                                  exec bash $DEBUG_FLAG "$PACGIT_BIN/run.sh" "${@:2}" ;;
-	""|" ")                                 echo "Nothing..." ;;
+	-S|--sync)     				exec bash "$PACGIT_BIN/install.sh" "$@" ;;
+	-Sb|--sync-bin)				exec bash "$PACGIT_BIN/install-bin.sh" ;;
+	-Syu|--update|-Su|-Sub) 	exec bash "$PACGIT_BIN/update.sh" "$@" ;;
+	-Ss|--search)				exec bash "$PACGIT_BIN/search.sh" "$@" ;;
+	-R|--remove)   				exec bash "$PACGIT_BIN/remove.sh" "$@" ;;
+	-Q|--query)    				exec bash "$PACGIT_BIN/query.sh" "$@" ;;
+	--run)         				exec bash "$PACGIT_BIN/run.sh" "$@" ;;
+	""|" ")        				echo "Nothing..."  ;;
 	*)
-		if [[ "$PACGIT_KERNEL" == "Developer" && -f "$PACGIT_BIN/$CMD.sh" ]]; then
-			exec bash $DEBUG_FLAG "$PACGIT_BIN/$CMD.sh" "${@:2}"
-		elif [[ -f "$PACGIT_MODULE/$CMD.sh" ]]; then
-			exec bash $DEBUG_FLAG "$PACGIT_MODULE/$CMD.sh" "${@:2}"
-		elif [[ -f "$PACGIT_MODULE/$CMD/$CMD.sh" ]]; then
-			exec bash $DEBUG_FLAG "$PACGIT_MODULE/$CMD/$CMD.sh" "${@:2}"
+		MODULE_PATH="$PACGIT_MODULE/$1.sh"
+		if [[ -f "$MODULE_PATH" ]]; then
+			exec bash "$MODULE_PATH" "${@:2}"
 		else
-			echo "WARNING: Module '$CMD' not found"
+			echo "WARNING: Module '$1' not found"
 			exit 1
 		fi
 		;;

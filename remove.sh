@@ -7,7 +7,7 @@ if [ $# -eq 0 ]; then
 fi
 
 
-for name in "$@"; do
+for name in "${@:2}"; do
 	TARGET="$PACGIT_REPOS/$name"
 	if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
 		rm -rf "${TARGET%/}"
