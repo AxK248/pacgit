@@ -69,8 +69,30 @@ then
 	esac
 	ln -sfn "$PACGIT_ROOT/repos/kernel" "$PACGIT_ROOT/bin"
 	echo "For adding commands in your terminal, we will use root."
-	sudo ln -sfn "$PACGIT_ROOT/bin/pacgit" "/usr/local/bin/pacgit" < /dev/tty
-	sudo ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "/usr/local/bin/gitpac" < /dev/tty
+		LOCAL_BIN="$HOME/.local/bin"
+	mkdir -p "$LOCAL_BIN"
+	ln -sfn "$PACGIT_ROOT/bin/pacgit" "$LOCAL_BIN/pacgit"
+	ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "$LOCAL_BIN/gitpac"
+
+	if [[ ":$PATH:" != *":$LOCAL_BIN:"* ]]; then
+		SHELL_NAME=$(basename "${SHELL:-bash}")
+		case "$SHELL_NAME" in
+			zsh)  RC_FILE="$HOME/.zshrc" ;;
+			bash) RC_FILE="$HOME/.bashrc" ;;
+			fish) RC_FILE="$HOME/.config/fish/config.fish" ;;
+			*)    RC_FILE="$HOME/.profile" ;;
+		esac
+
+		if [ "$SHELL_NAME" = "fish" ]; then
+			mkdir -p "$(dirname "$RC_FILE")"
+			LINE='fish_add_path "$HOME/.local/bin"'
+		else
+			LINE='export PATH="$HOME/.local/bin:$PATH"'
+		fi
+
+		grep -qxF "$LINE" "$RC_FILE" 2>/dev/null || echo "$LINE" >> "$RC_FILE"
+		echo "Added $LOCAL_BIN to $RC_FILE. Restart your terminal or run: source $RC_FILE"
+	fi
 	echo "Installing complete!"
 	exit 0
 fi
