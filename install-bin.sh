@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+shift # убираем флаг -Sb
+
+if [ $# -eq 0 ]; then
+	echo "Usage: pacgit -Sb <author/repo | author repo>"
+	exit 1
+fi
+
+install_one_bin() {
+	local AUTHOR="$1"
+	local REPO="$2"
+
+	if [ -z "$AUTHOR" ] || [ -z "$REPO" ]; then
+		echo "Usage: pacgit -Sb <author/repo | author repo>"
+		return 1
+	fi
+
+	local API_URL="https://api.github.com/repos/$AUTHOR/$REPO/releases/latest"
+	echo ":: Fetching latest release for $AUTHOR/$REPO..."
+
+	local RESPONSE
+	RESPONSE=$(curl -sL -H "Accept: application/vnd.github+json" "$API_URL")
+
+	# Проверяем, не вернул ли GitHub ошибку (например, 404 Not Found или rate limit)
+	if echo "$RESPONSE" | grep -q '"message":'; then
+		local MSG
+		MSG=$(echo "$RESPONSE" | grep -m1 '"message":' | cut -d'"' -f4)
+		echo "ERROR: GitHub API returned: $MSG"
+		return 1
+	fi
+
+	# Достаем прямые ссылки на скачивание ассетов
+	local URLS=()
+	while IFS= read -r line; do
+		[ -n "$line" ] && URLS+=("$line")
+	done < <(echo "$RESPONSE" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4)
+
+	if [ ${#URLS[@]} -eq 0 ]; then
+		echo "ERROR: No release assets found in latest release of $AUTHOR/$REPO."
+		return 1
+	fi
+
+	echo "Available assets:"
+	for i in "${!URLS[@]}"; do
+		local FILENAME
+		FILENAME=$(basename "${URLS[$i]}")
+		echo "  [$((i+1))] $FILENAME"
+	done
+
+	local CHOICE
+	read -p "Select asset number to download [1-${#URLS[@]}] (or 'q' to cancel): " CHOICE
+	if ! [[ "$CHOICE" =~ ^[0-9]+$ ]] || [ "$CHOICE" -lt 1 ] || [ "$CHOICE" -gt ${#URLS[@]} ]; then
+		echo "Canceled."
+		return 0
+	fi
+
+	local SELECTED_URL="${URLS[$((CHOICE-1))]}"
+	local ASSET_NAME
+	ASSET_NAME=$(basename "$SELECTED_URL")
+	local TARGET_DIR="$PACGIT_REPOS/$REPO"
+
+	# Очищаем старую версию (если есть) и создаем структуру заново
+	rm -rf "$TARGET_DIR"
+	mkdir -p "$TARGET_DIR/.pacgit"
+
+	echo ":: Downloading $ASSET_NAME..."
+	if ! curl -fL --progress-bar "$SELECTED_URL" -o "$TARGET_DIR/$ASSET_NAME"; then
+		echo "ERROR: Failed to download $ASSET_NAME."
+		rm -rf "$TARGET_DIR"
+		return 1
+	fi
+
+	# Записываем метаданные в .pacgit
+	echo "$AUTHOR/$REPO" > "$TARGET_DIR/.pacgit/source.txt"
+	touch "$TARGET_DIR/.pacgit/$ASSET_NAME.txt"
+
+	cd "$TARGET_DIR" || return 1
+
+	case "$ASSET_NAME" in
+		*.tar.gz|*.tgz)
+			echo ":: Extracting tar.gz..."
+			tar -xzf "$ASSET_NAME" && rm -f "$ASSET_NAME"
+			;;
+		*.tar.xz)
+			echo ":: Extracting tar.xz..."
+			tar -xJf "$ASSET_NAME" && rm -f "$ASSET_NAME"
+			;;
+		*.tar.bz2)
+			echo ":: Extracting tar.bz2..."
+			tar -xjf "$ASSET_NAME" && rm -f "$ASSET_NAME"
+			;;
+		*.zip)
+			echo ":: Extracting zip..."
+			if command -v unzip >/dev/null 2>&1; then
+				unzip -q "$ASSET_NAME" && rm -f "$ASSET_NAME"
+			else
+				# Запасной вариант для Windows Git Bash, если unzip не установлен
+				powershell.exe -NoProfile -Command "Expand-Archive -Path '$ASSET_NAME' -DestinationPath '.' -Force" && rm -f "$ASSET_NAME"
+			fi
+			;;
+		*)
+			chmod +x "$ASSET_NAME" 2>/dev/null
+			;;
+				*.rar)
+			echo ":: Extracting rar..."
+			if command -v unrar >/dev/null 2>&1; then
+				unrar x -o+ "$ASSET_NAME" >/dev/null && rm -f "$ASSET_NAME"
+			elif command -v 7z >/dev/null 2>&1; then
+				7z x "$ASSET_NAME" -y >/dev/null && rm -f "$ASSET_NAME"
+			else
+				echo "WARNING: 'unrar' or '7z' not found. Archive kept as $ASSET_NAME."
+			fi
+			;;
+		*.7z)
+			echo ":: Extracting 7z..."
+			if command -v 7z >/dev/null 2>&1; then
+				7z x "$ASSET_NAME" -y >/dev/null && rm -f "$ASSET_NAME"
+			else
+				echo "WARNING: '7z' not found. Archive kept as $ASSET_NAME."
+			fi
+			;;
+	esac
+
+	echo ":: Installed $REPO ($ASSET_NAME) into $TARGET_DIR!"
+}
+
+# Поддержка как слитного формата (user/repo1 user/repo2), так и классического (user repo)
+if [[ "$1" == */* ]]; then
+	for pkg in "$@"; do
+		AUTHOR="${pkg%%/*}"
+		REPO="${pkg#*/}"
+		install_one_bin "$AUTHOR" "$REPO"
+	done
+else
+	install_one_bin "$1" "$2"
+fi

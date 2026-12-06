@@ -49,7 +49,7 @@ echo "============================================"
 read -p "Do you want to start this package? [y/N]: " standard
 
 case "$standard" in
-    y|yes)
+    [yY]|[yY][eE][sS])
         echo "Starting script..."
         cd "$MODULE_INSTALL" && bash "pacgit.sh" "${@:2}"
         ;;

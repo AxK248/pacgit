@@ -1,10 +1,22 @@
 #!/usr/bin/env bash
 
-AUTHOR="$1"
-REPO="$2"
-BRANCH="$3"
+if [[ "$2" == */* ]]; then
+        AUTHOR="${2%%/*}"
+        REST="${2#*/}"
+        if [[ "$REST" == *@* ]]; then
+                REPO="${REST%%@*}"
+                BRANCH="${REST#*@}"
+        else
+                REPO="$REST"
+                BRANCH=""
+        fi
+else
+        AUTHOR="$2"
+        REPO="$3"
+        BRANCH="$4"
+fi
 
-if [ "$1/$2/$3" == "AxK248/pacgit/module-extra" ]; then
+if [ "$AUTHOR/$REPO/$BRANCH" == "AxK248/pacgit/module-extra" ]; then
         git clone -b module-extra https://github.com/AxK248/pacgit "$PACGIT_REPOS/module-extra"
         exit 0
 fi
