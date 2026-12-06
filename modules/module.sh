@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 
 CMD="$1"
-REPO="$2"
-MODULE="${3%.sh}"
+REPO="$3"
+MODULE="${2%.sh}"
 
 case "$CMD" in
     add)
         if [[ -z "$REPO" ]] || [[ -z "$MODULE" ]]; then
-            echo "Usage: pacgit module add <repo> <module>"
+            echo "Usage: pacgit module add <module> <repo>"
             exit 1
         fi
 
@@ -17,12 +17,18 @@ case "$CMD" in
             exit 1
         fi
 
-        cat <<EOF > "$PACGIT_MODULE/$MODULE.sh"
+		if [[ -f "$PACGIT_MODULE/$MODULE.sh" ]]; then
+			echo "Module '$MODULE' is already exist"
+			exit 1
+		else
+			cat <<EOF > "$PACGIT_MODULE/$MODULE.sh"
 #!/usr/bin/env bash
 # STUB: $REPO
 exec bash "$ORIG" "\$@"
 EOF
-        echo "Module '$MODULE' added."
+			echo "Module '$MODULE' added."
+			exit 0
+		fi
         ;;
 
     ls|list)

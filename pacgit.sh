@@ -2,9 +2,9 @@
 
 MODULE_EXTRA_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 echo "Installing all modules form package module-extra..."
-bash $MODULE_EXTRA_DIR/modules/module.sh add module-extra module
-gitpac module add module-extra help
-gitpac module add module-extra reset
-gitpac module add module-extra run
+bash $MODULE_EXTRA_DIR/modules/module.sh add module module-extra
+gitpac module add help module-extra
+gitpac module add reset module-extra
+gitpac module add run module-extra
 echo "Module-extra installed."
 exit 0
