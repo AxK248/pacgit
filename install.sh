@@ -24,6 +24,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.local\\share\\pacgit\\bin" "%USERPROFILE%\\.local\\share\\pacgit\\repos\\kernel""
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.local\\share\\pacgit\\windows" "%USERPROFILE%\\.local\\share\\pacgit\\repos\\windows""
 	cmd.exe //c "%USERPROFILE%\\.local\\share\\pacgit\\windows\\register.bat"
+	cmd.exe //c "mklink /J "%USERPROFILE%\\pacgit" "%USERPROFILE%\\.local\\share\\pacgit\\repos""
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in
 		n|no)
@@ -55,7 +56,7 @@ then
 	mkdir -p "$LOCAL_BIN"
 	ln -sfn "$PACGIT_ROOT/bin/pacgit" "$LOCAL_BIN/pacgit"
 	ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "$LOCAL_BIN/gitpac"
-
+	ln -sfn "$PACGIT_ROOT/repos" "$HOME/pacgit"
 	if [[ ":$PATH:" != *":$LOCAL_BIN:"* ]]; then
 		SHELL_NAME=$(basename "${SHELL:-bash}")
 		case "$SHELL_NAME" in
