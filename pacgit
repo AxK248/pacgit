@@ -20,7 +20,7 @@ export PACGIT_REPOS="$PACGIT_ROOT/repos"
 export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
     export PACGIT_OS="windows"
-elif [[ "$OSTYPE" == "linux_gnu"* ]]; then
+elif [[ "$OSTYPE" == "linux"* ]]; then
     export PACGIT_OS="linux"
 else
 	export PACGIT_OS="unknown"
