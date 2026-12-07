@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 
-if [[ -f "$PACGIT_ROOT/.su" && -f "$PACGIT_ROOT/.sudo" ]]; then
+if [[ -f "$PACGIT_ROOT/.su" && -f "$PACGIT_ROOT/.sudo" && -f "$PACGIT_ROOT/.canary" ]]; then
 	echo "ERROR: Both .su and .sudo exist in $PACGIT_ROOT!"
 	exit 1
 elif [[ -f "$PACGIT_ROOT/.su" ]]; then
 	export PACGIT_KERNEL="Developer"
+elif [[ -f "$PACGIT_ROOT/.canary" ]]; then
+	export PACGIT_KERNEL="Canary"
 elif [[ -f "$PACGIT_ROOT/.sudo" ]]; then
 	export PACGIT_KERNEL="Custom"
 else
