@@ -22,6 +22,9 @@ bash <(curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/uninstal
 ```
 ---
 
+### Mini Demo
+[demo.gid](demo.gif)
+
 ## 🚀 Usage
 
 | Command | Description | Example |
