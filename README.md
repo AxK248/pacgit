@@ -68,3 +68,21 @@ pacgit <module_name>
 | Developer | This kernel was created so that you could build forks or other kernels (custom kernels) without worrying that I might somehow get in the way or that you might do something wrong. | `<pacgit \| gitpac> su patch dev` |
 | Canary | This is a kernel that functions exactly like the standard one, but through it, I can showcase features that haven’t yet appeared in the standard kernel or even in the developer kernel. | `<pacgit \| gitpac> su patch canary` |
 | Custom | This is a kernel that you install yourself from a repository, obtained either as source code or as a release. | `<pacgit \| gitpac> su install <repo \| repo/path/to/folder>` |
+
+### Creating Your Own Module Repository
+
+Anyone can create and share their own module repository using the exact same structure as `module-extra`:
+
+```text
+your-repo/
+└── modules/
+    ├── my-module.sh       # Executable module script
+    └── help/
+        └── my-module      # Optional documentation for `pacgit help`
+```
+
+Users can then install and activate your modules with:
+```bash
+pacgit -S <user> <your-repo>
+pacgit module add my-module <your-repo>
+```
