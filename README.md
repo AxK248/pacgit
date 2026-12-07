@@ -63,6 +63,7 @@ pacgit <module_name>
 ### Kernels of PacGit
 
 | Kernel | Description | Switch to kernel |
+| :--- | :--- | :--- |
 | Standard | This is the standard kernel that is set by default. | `<pacgit \| gitpac> su <install kernel \| unpatch>` |
 | Developer | This kernel was created so that you could build forks or other kernels (custom kernels) without worrying that I might somehow get in the way or that you might do something wrong. | `<pacgit \| gitpac> su patch dev` |
 | Canary | This is a kernel that functions exactly like the standard one, but through it, I can showcase features that haven’t yet appeared in the standard kernel or even in the developer kernel. | `<pacgit \| gitpac> su patch canary` |
