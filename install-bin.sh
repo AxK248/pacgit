@@ -7,8 +7,8 @@ if [ $# -eq 0 ]; then
 fi
 
 install_one_bin() {
-	local AUTHOR="$1"
-	local REPO="$2"
+	local AUTHOR="$2"
+	local REPO="$3"
 
 	if [ -z "$AUTHOR" ] || [ -z "$REPO" ]; then
 		echo "Usage: pacgit -Sb <author/repo | author repo>"
