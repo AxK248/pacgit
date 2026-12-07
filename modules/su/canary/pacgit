@@ -26,6 +26,9 @@ export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
 mkdir -p "$PACGIT_REPOS"
 mkdir -p "$PACGIT_MODULE_HELP"
 
+if [[ -f "$PACGIT_ROOT/settings" ]]; then
+	source "$PACGIT_ROOT/settings"
+fi
 
 case "$CMD" in
 	-S|--sync)     						exec bash "$PACGIT_BIN/install.sh" "$@" ;;
