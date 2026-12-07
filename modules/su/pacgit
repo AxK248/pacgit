@@ -11,16 +11,15 @@ CMD=$1
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
     export PACGIT_OS="windows"
 	export PACGIT_ROOT="$USERPROFILE/.local/share/pacgit"
-	export PACGIT_BIN="$PACGIT_ROOT/bin"
 elif [[ "$OSTYPE" == "linux"* ]]; then
     export PACGIT_OS="linux"
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
-	export PACGIT_BIN="$PACGIT_ROOT/bin"
 else
 	export PACGIT_OS="unknown"
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
 	export PACGIT_BIN="$PACGIT_ROOT/bin"
 fi
+export PACGIT_BIN="$PACGIT_ROOT/bin"
 export PACGIT_MODULE="$PACGIT_ROOT/modules"
 export PACGIT_REPOS="$PACGIT_ROOT/repos"
 export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
