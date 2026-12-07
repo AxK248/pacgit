@@ -67,7 +67,7 @@ case "$CMD" in
 		cat "$SETTINGS_FILE"
 		;;
 	*)
-		echo "Usage: pacgit settings <set|get|rm|ls> (got: '$CMD')"
+		echo "Usage: pacgit settings <set|get|rm|ls> "
 		exit 1
 		;;
 esac
