@@ -32,5 +32,5 @@ case "$PACGIT_OS" in
 		;;
 esac
 
-rm -f "$PACGIT_ROOT/.su"
+rm -f "$PACGIT_ROOT/.su" "$PACGIT_ROOT/.canary"
 echo "Developer kernel unpatched, standard kernel restored!"

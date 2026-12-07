@@ -23,7 +23,7 @@ else
 	fi
 
 	if [ -L "$LINK_PATH" ] || [ -d "$LINK_PATH" ]; then
-		rm -rf "$LINK_PATH"
+		rm -rf "$LINK_PATH" "$PACGIT_ROOT/.su" "$PACGIT_ROOT/.canary"
 	fi
 
 	case "$PACGIT_OS" in

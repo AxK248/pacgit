@@ -17,7 +17,6 @@ elif [[ "$OSTYPE" == "linux"* ]]; then
 else
 	export PACGIT_OS="unknown"
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
-	export PACGIT_BIN="$PACGIT_ROOT/bin"
 fi
 export PACGIT_BIN="$PACGIT_ROOT/bin"
 export PACGIT_MODULE="$PACGIT_ROOT/modules"
@@ -36,11 +35,12 @@ case "$CMD" in
 	-R|--remove)   					exec bash "$PACGIT_BIN/remove.sh" "$@" ;;
 	-Q|-Qq|--query)    				exec bash "$PACGIT_BIN/query.sh" "$@" ;;
 	--run)         					exec bash "$PACGIT_BIN/run.sh" "$@" ;;
+	settings)						exec bash "$PACGIT_BIN/settins.sh" "$@" ;;
 	""|" ")        					echo "Nothing..."  ;;
 	*)
 		MODULE_PATH="$PACGIT_MODULE/$1.sh"
 		if [[ -f $PACGIT_BIN/$1.sh ]]; then
-			exec bash "$PACGIT_BIN/$1.sh"
+			exec bash "$PACGIT_BIN/$1.sh" "$@"
 		elif [[ -f "$MODULE_PATH" ]]; then
 			exec bash "$MODULE_PATH" "${@:2}"
 		else

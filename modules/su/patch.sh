@@ -1,20 +1,28 @@
 #!/usr/bin/env bash
+set -e
 
 MODE="$1"
+
+: "${PACGIT_ROOT:?ERROR: PACGIT_ROOT is not set}"
+: "${PACGIT_REPOS:?ERROR: PACGIT_REPOS is not set}"
+
 LINK_PATH="$PACGIT_ROOT/bin"
 DEFAULT_PATH="$PACGIT_REPOS/kernel"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [[ $MODE == dev ]]; then
+
+check_env() {
 	if [ ! -d "$DEFAULT_PATH" ]; then
 		echo "ERROR: Default 'kernel' not found in $PACGIT_REPOS"
 		exit 1
 	fi
 
-	if [ -f "$PACGIT_ROOT/.sudo" ]; then
-		echo "ERROR: .sudo already exists in $PACGIT_ROOT (uninstall custom kernel first)"
+	if [ -f "$PACGIT_ROOT/.sudo" ] || [ -f "$PACGIT_ROOT/.su" ] || [ -f "$PACGIT_ROOT/.canary" ]; then
+		echo "ERROR: Custom kernel marker already exists in $PACGIT_ROOT (uninstall first)"
 		exit 1
 	fi
+}
 
+clean_link_path() {
 	if [ -L "$LINK_PATH" ] || [ -d "$LINK_PATH" ]; then
 		if [[ "$PACGIT_OS" == "windows" ]]; then
 			WIN_LINK=$(cygpath -w "$LINK_PATH")
@@ -23,44 +31,39 @@ if [[ $MODE == dev ]]; then
 			rm -rf "$LINK_PATH"
 		fi
 	fi
+}
 
-	cp -r "$DEFAULT_PATH" "$LINK_PATH"
-	rm -rf "$LINK_PATH/.git"
+case "$MODE" in
+	dev)
+		check_env
+		clean_link_path
 
-	rm -f "$LINK_PATH/pacgit"
-	cp "$SCRIPT_DIR/dev/pacgit" "$LINK_PATH/pacgit"
-	chmod +x "$LINK_PATH/pacgit"
-	touch "$PACGIT_ROOT/.su"
-	echo "Developer kernel patched!"
-elif [[ $MODE == canary ]]; then
-	if [ ! -d "$DEFAULT_PATH" ]; then
-		echo "ERROR: Default 'kernel' not found in $PACGIT_REPOS"
-		exit 1
-	fi
+		cp -r "$DEFAULT_PATH" "$LINK_PATH"
+		rm -rf "$LINK_PATH/.git"
+		rm -f "$LINK_PATH/pacgit"
+		cp "$SCRIPT_DIR/dev/pacgit" "$LINK_PATH/pacgit"
+		chmod +x "$LINK_PATH/pacgit" &
+		touch "$PACGIT_ROOT/.su"
+		echo "Developer kernel patched!"
+		;;
+	canary)
+		check_env
+		clean_link_path
 
-	if [ -f "$PACGIT_ROOT/.sudo" ]; then
-		echo "ERROR: .sudo already exists in $PACGIT_ROOT (uninstall custom kernel first)"
-		exit 1
-	fi
-
-	if [ -L "$LINK_PATH" ] || [ -d "$LINK_PATH" ]; then
+		CANARY_TARGET="$PACGIT_REPOS/module-extra/modules/su/canary"
 		if [[ "$PACGIT_OS" == "windows" ]]; then
 			WIN_LINK=$(cygpath -w "$LINK_PATH")
-			cmd.exe //c "rmdir "$WIN_LINK"" 2>/dev/null || rm -rf "$LINK_PATH"
+			WIN_TARGET=$(cygpath -w "$CANARY_TARGET")
+			cmd.exe //c "mklink /J "$WIN_LINK" "$WIN_TARGET"" > /dev/null
 		else
-			rm -rf "$LINK_PATH"
+			ln -s "$CANARY_TARGET" "$LINK_PATH"
 		fi
-	fi
-
-	if [ -L "$LINK_PATH" ] || [ -d "$LINK_PATH" ]; then
-		if [[ "$PACGIT_OS" == "windows" ]]; then
-			WIN_LINK=$(cygpath -w "$LINK_PATH")
-			cmd.exe //c "mklink /J "$WIN_LINK" "$PACGIT_REPOS/module-extra/modules/su/canary"" 
-		else
-			ln -s "$PACGIT_REPOS/module-extra/modules/su/canary" "$LINK_PATH"
-		fi
-	fi
-	chmod +x "$PACGIT_REPOS/module-extra/modules/su/canary/pacgit"
-	touch "$PACGIT_ROOT/.canary"
-	echo "Canary kernel patched!"
-fi
+		chmod +x "$CANARY_TARGET/pacgit" &
+		touch "$PACGIT_ROOT/.canary"
+		echo "Canary kernel patched!"
+		;;
+	*)
+		echo "Usage: pacgit su patch <dev|canary>"
+		exit 1
+		;;
+esac
