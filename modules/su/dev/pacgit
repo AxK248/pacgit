@@ -35,7 +35,7 @@ case "$CMD" in
 	-Ss|--search)					exec bash "$PACGIT_BIN/search.sh" "$@" ;;
 	-R|--remove)   					exec bash "$PACGIT_BIN/remove.sh" "$@" ;;
 	-Q|-Qq|--query)    				exec bash "$PACGIT_BIN/query.sh" "$@" ;;
-	--run)         					exec bash "$PACGIT_BIN/run.sh" "$@" ;;
+	--run)         					exec bash "$PACGIT_BIN/runner.sh" "$@" ;;
 	""|" ")        					echo "Nothing..."  ;;
 	*)
 		MODULE_PATH="$PACGIT_MODULE/$1.sh"
