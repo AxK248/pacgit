@@ -40,13 +40,13 @@ if [[ -f "$PACGIT_ROOT/settings" ]]; then
 fi
 
 case "$CMD" in
-	-S|--sync)     							run_canary "$PACGIT_BIN/install.sh" "$@" ;;
-	-Sb|--sync-bin)							run_canary "$PACGIT_BIN/install-bin.sh" "$@" ;;
-	-Syu|--update|-Su|-Sub) 				run_canary "$PACGIT_BIN/update.sh" "$@" ;;
-	-Ss|--search)							run_canary "$PACGIT_BIN/search.sh" "$@" ;;
-	-R|--remove)   							run_canary "$PACGIT_BIN/remove.sh" "$@" ;;
-	-Q|-Qq|--query)    						run_canary "$PACGIT_BIN/query.sh" "$@" ;;
-	--run)         							run_canary "$PACGIT_BIN/runner.sh" "$@" ;;
+	-S|--sync)     							run_canary "install.sh" "$@" ;;
+	-Sb|--sync-bin)							run_canary "install-bin.sh" "$@" ;;
+	-Syu|--update|-Su|-Sub) 				run_canary "update.sh" "$@" ;;
+	-Ss|--search)							run_canary "search.sh" "$@" ;;
+	-R|--remove)   							run_canary "remove.sh" "$@" ;;
+	-Q|-Qq|--query)    						run_canary "query.sh" "$@" ;;
+	--run)         							run_canary "runner.sh" "$@" ;;
 	""|" ")        							echo "Nothing..."  ;;
 	*)
 		MODULE_PATH="$PACGIT_MODULE/$1.sh"
