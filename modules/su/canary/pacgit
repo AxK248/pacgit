@@ -31,14 +31,14 @@ if [[ -f "$PACGIT_ROOT/settings" ]]; then
 fi
 
 case "$CMD" in
-	-S|--sync)     						exec bash "$PACGIT_BIN/install.sh" "$@" ;;
-	-Sb|--sync-bin)						exec bash "$PACGIT_BIN/install-bin.sh" "$@" ;;
+	-S|--sync)     							exec bash "$PACGIT_BIN/install.sh" "$@" ;;
+	-Sb|--sync-bin)							exec bash "$PACGIT_BIN/install-bin.sh" "$@" ;;
 	-Syu|--update|-Su|-Sub) 				exec bash "$PACGIT_BIN/update.sh" "$@" ;;
-	-Ss|--search)						exec bash "$PACGIT_BIN/search.sh" "$@" ;;
-	-R|--remove)   						exec bash "$PACGIT_BIN/remove.sh" "$@" ;;
-	-Q|-Qq|--query)    					exec bash "$PACGIT_BIN/query.sh" "$@" ;;
-	--run)         						exec bash "$PACGIT_BIN/runner.sh" "$@" ;;
-	""|" ")        						echo "Nothing..."  ;;
+	-Ss|--search)							exec bash "$PACGIT_BIN/search.sh" "$@" ;;
+	-R|--remove)   							exec bash "$PACGIT_BIN/remove.sh" "$@" ;;
+	-Q|-Qq|--query)    						exec bash "$PACGIT_BIN/query.sh" "$@" ;;
+	--run)         							exec bash "$PACGIT_BIN/runner.sh" "$@" ;;
+	""|" ")        							echo "Nothing..."  ;;
 	*)
 		MODULE_PATH="$PACGIT_MODULE/$1.sh"
 		if [[ -f $PACGIT_BIN/$1.sh ]]; then

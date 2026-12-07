@@ -2,6 +2,7 @@
 
 LINK_PATH="$PACGIT_ROOT/bin"
 DEFAULT_PATH="$PACGIT_REPOS/kernel"
+DELETED_KERNEL="$(gitpac su info)"
 
 if [ ! -d "$DEFAULT_PATH" ]; then
 	echo "ERROR: Default 'kernel' not found in $PACGIT_REPOS"
@@ -16,6 +17,8 @@ if [ -L "$LINK_PATH" ] || [ -d "$LINK_PATH" ]; then
 		rm -rf "$LINK_PATH"
 	fi
 fi
+
+rm -f "$PACGIT_ROOT/.su" "$PACGIT_ROOT/.sudo" "$PACGIT_ROOT/.canary"
 
 case "$PACGIT_OS" in
 	windows)
@@ -33,4 +36,4 @@ case "$PACGIT_OS" in
 esac
 
 rm -f "$PACGIT_ROOT/.su" "$PACGIT_ROOT/.canary"
-echo "Developer kernel unpatched, standard kernel restored!"
+echo "$DELETED_KERNEL kernel unpatched, standard kernel restored!"

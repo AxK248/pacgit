@@ -41,7 +41,7 @@ case "$MODE" in
 		cp -r "$DEFAULT_PATH" "$LINK_PATH"
 		rm -rf "$LINK_PATH/.git"
 		rm -f "$LINK_PATH/pacgit"
-		cp "$SCRIPT_DIR/dev/*" "$LINK_PATH/"
+		cp "$SCRIPT_DIR/dev/pacgit" "$LINK_PATH/pacgit"
 		chmod +x "$LINK_PATH/pacgit" &
 		touch "$PACGIT_ROOT/.su"
 		echo "Developer kernel patched!"

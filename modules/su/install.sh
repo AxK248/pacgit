@@ -5,7 +5,7 @@ PATH_REPO="$2"
 LINK_PATH="$PACGIT_ROOT/bin"
 TARGET_PATH="$PACGIT_REPOS/$REPO/$PATH_REPO"
 if [[ $REPO == kernel ]]; then
-	exec bash gitpac su uninstall
+	exec bash gitpac su unpatch
 else
 	if [ -z "$REPO" ]; then
 		echo "Usage: pacgit su install <repo>"
