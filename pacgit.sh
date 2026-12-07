@@ -7,5 +7,6 @@ gitpac module add help module-extra
 gitpac module add reset module-extra
 gitpac module add run module-extra
 gitpac module add su module-extra
+gitpac module add settings module-extra
 echo "Module-extra installed."
 exit 0
