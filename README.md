@@ -27,8 +27,10 @@ bash <(curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/uninstal
 | Command | Description | Example |
 | :--- | :--- | :--- |
 | `pacgit -S <user> <repo> [branch]` | Install a repository | `pacgit -S AxK248 pacgit module-extra` |
-| `pacgit -Syu` | Update all installed repositories | `pacgit -Syu` |
+| `pacgit -Sb <user> <repo>` | Install a repository release (only latest) | `pacgit -S someone project` |
+| `pacgit -Syu` | Update all installed repositories and releases | `pacgit -Syu` |
 | `pacgit -Su <repos>` | Update specified repositories | `pacgit -Su kernel` |
+| `pacgit -Sub <repos>` | Update specified repositories-releases | `pacgit -Sub project` |
 | `pacgit -R <repos>` | Remove a repository | `pacgit -R pacgit` |
 | `pacgit -Q` | List installed repositories | `pacgit -Q` |
 | `pacgit --run` | Starting a bash script from repositories | `pacgit --run module-extra` |
@@ -50,3 +52,4 @@ pacgit <module_name>
 | `pacgit help <module>` | Print module documentation from `modules/help` | `pacgit help module` |
 | `pacgit reset <repo>` | Restore repository to default (branch saves, reset only your local changes) | `pacgit reset kernel` |
 | `pacgit run <shell> <repo> <file \| path to file from repo>` | Run a script from repositories with any shell | `pacgit run bash kernel pacgit` |
+| `pacgit su <info \| install \| uninstall \| patch \| unpatch> <path to folder in repo \| repo>` | Change kernel on develop kernel or installed repository | `pacgit install kernel` |
