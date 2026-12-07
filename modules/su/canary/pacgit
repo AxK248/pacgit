@@ -41,9 +41,7 @@ case "$CMD" in
 	""|" ")        							echo "Nothing..."  ;;
 	*)
 		MODULE_PATH="$PACGIT_MODULE/$1.sh"
-		if [[ -f $PACGIT_BIN/$1.sh ]]; then
-			exec bash "$PACGIT_BIN/$1.sh" "$@"
-		elif [[ -f "$MODULE_PATH" ]]; then
+		if [[ -f "$MODULE_PATH" ]]; then
 			exec bash "$MODULE_PATH" "${@:2}"
 		else
 			echo "WARNING: Module '$1' not found"
