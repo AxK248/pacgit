@@ -62,7 +62,7 @@ case "$CMD" in
 			exit 1
 		fi
 		;;
-	list|ls|"")
+	list|ls)
 		echo "=== Settings ($SETTINGS_FILE) ==="
 		cat "$SETTINGS_FILE"
 		;;
