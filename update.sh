@@ -4,14 +4,28 @@ update_bin() {
 	local dir="${1%/}"
 	local repo=$(basename "$dir")
 	local slug=$(cat "$dir/.pacgit/source.txt" 2>/dev/null)
-	local file=$(basename "$(ls "$dir/.pacgit"/*.txt | grep -v source.txt)" .txt)
+	local file=$(ls "$dir/.pacgit"/*.txt | xargs -n1 basename | grep -v -E '^(source|updated_at)\.txt$' | sed 's/\.txt$//')
+	local local_updated=$(cat "$dir/.pacgit/updated_at.txt" 2>/dev/null)
 
 	echo "-> Checking $repo ($slug)..."
-	local assets=$(curl -sL "https://api.github.com/repos/$slug/releases/latest" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4 | xargs -n1 basename 2>/dev/null)
+	local response=$(curl -sL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$slug/releases/latest")
+	local assets=$(echo "$response" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4 | xargs -n1 basename 2>/dev/null)
 
 	if [ -z "$assets" ]; then
 		echo "-> Failed to check $repo"
-	elif echo "$assets" | grep -Fxq "$file"; then
+		return 1
+	fi
+
+	local remote_updated=$(echo "$response" | awk -v target="$file" '
+		index($0, "\"name\": \"" target "\"") { found=1 }
+		found && index($0, "\"updated_at\":") {
+			sub(/.*"updated_at":[[:space:]]*"/, "")
+			sub(/".*/, "")
+			print
+			exit
+		}
+	')
+	if echo "$assets" | grep -Fxq "$file" && [ "$local_updated" == "$remote_updated" ]; then
 		echo "-> $repo is up to date"
 	else
 		echo "-> New release found for $repo!"
