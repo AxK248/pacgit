@@ -8,8 +8,10 @@ fi
 shift
 
 QUERY="${*// /+}"
-LIMIT=15
-URL="https://api.github.com/search/repositories?q=${QUERY}&per_page=$LIMIT"
+if [[ -z "$LIMIT_QUERY" ]]; then
+	LIMIT_QUERY=15
+fi
+URL="https://api.github.com/search/repositories?q=${QUERY}&per_page=$LIMIT_QUERY"
 
 echo ":: Searching GitHub for '$*'..."
 curl -sL "$URL" | awk -F'"' '
