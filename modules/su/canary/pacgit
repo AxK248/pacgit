@@ -7,6 +7,15 @@ fi
 
 CMD=$1
 
+run_canary() {
+		local module="$1"
+		shift
+		if [[ -f "$PACGIT_BIN/$module" ]]; then
+			exec bash "$PACGIT_BIN/$module" "$@"
+		else
+			exec bash "$PACGIT_REPOS/kernel/$module" "$@"
+		fi
+}
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
     export PACGIT_OS="windows"
@@ -31,13 +40,13 @@ if [[ -f "$PACGIT_ROOT/settings" ]]; then
 fi
 
 case "$CMD" in
-	-S|--sync)     							exec bash "$PACGIT_BIN/install.sh" "$@" ;;
-	-Sb|--sync-bin)							exec bash "$PACGIT_BIN/install-bin.sh" "$@" ;;
-	-Syu|--update|-Su|-Sub) 				exec bash "$PACGIT_BIN/update.sh" "$@" ;;
-	-Ss|--search)							exec bash "$PACGIT_BIN/search.sh" "$@" ;;
-	-R|--remove)   							exec bash "$PACGIT_BIN/remove.sh" "$@" ;;
-	-Q|-Qq|--query)    						exec bash "$PACGIT_BIN/query.sh" "$@" ;;
-	--run)         							exec bash "$PACGIT_BIN/runner.sh" "$@" ;;
+	-S|--sync)     							run_canary "$PACGIT_BIN/install.sh" "$@" ;;
+	-Sb|--sync-bin)							run_canary "$PACGIT_BIN/install-bin.sh" "$@" ;;
+	-Syu|--update|-Su|-Sub) 				run_canary "$PACGIT_BIN/update.sh" "$@" ;;
+	-Ss|--search)							run_canary "$PACGIT_BIN/search.sh" "$@" ;;
+	-R|--remove)   							run_canary "$PACGIT_BIN/remove.sh" "$@" ;;
+	-Q|-Qq|--query)    						run_canary "$PACGIT_BIN/query.sh" "$@" ;;
+	--run)         							run_canary "$PACGIT_BIN/runner.sh" "$@" ;;
 	""|" ")        							echo "Nothing..."  ;;
 	*)
 		MODULE_PATH="$PACGIT_MODULE/$1.sh"
