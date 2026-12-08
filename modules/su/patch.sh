@@ -35,6 +35,7 @@ clean_link_path() {
 
 case "$MODE" in
 	dev)
+		gitpac su unpatch 2>/dev/null
 		check_env
 		clean_link_path
 
@@ -47,6 +48,7 @@ case "$MODE" in
 		echo "Developer kernel patched!"
 		;;
 	canary)
+		gitpac su unpatch
 		check_env
 		clean_link_path
 
