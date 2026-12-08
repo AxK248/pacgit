@@ -24,7 +24,7 @@ if [[ -n "$MODULE_PACKAGE" ]]; then
         case "$choice" in
             [yY]|[yY][eE][sS])
                 echo "Starting script..."
-                cd "$MODULE_INSTALL" && bash "$MODULE_PACKAGE" "${@:3}"
+                cd "$MODULE_INSTALL" && bash "$MODULE_PACKAGE" "${@:4}"
                 exit 0
                 ;;
             *)
@@ -51,7 +51,7 @@ read -p "Do you want to start this package? [y/N]: " standard
 case "$standard" in
     [yY]|[yY][eE][sS])
         echo "Starting script..."
-        cd "$MODULE_INSTALL" && bash "pacgit.sh" "${@:2}"
+        cd "$MODULE_INSTALL" && bash "pacgit.sh" "${@:4}"
         ;;
     *)
         echo "Canceled."
