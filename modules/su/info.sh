@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-if [[ -f "$PACGIT_ROOT/.su" && -f "$PACGIT_ROOT/.sudo" && -f "$PACGIT_ROOT/.canary" ]]; then
-	echo "ERROR: Both .su and .sudo exist in $PACGIT_ROOT!"
+if [[ -f "$PACGIT_ROOT/.su" && -f "$PACGIT_ROOT/.sudo" && -f "$PACGIT_ROOT/.canary" ]] || [[ -f "$PACGIT_ROOT/.su" && -f "$PACGIT_ROOT/.sudo" ]] || [[ -f "$PACGIT_ROOT/.su" && -f "$PACGIT_ROOT/.canary" ]] || [[ -f "$PACGIT_ROOT/.sudo" && -f "$PACGIT_ROOT/.canary" ]]; then
+	echo "ERROR: in $PACGIT_ROOT so many markers of kernels!"
 	exit 1
 elif [[ -f "$PACGIT_ROOT/.su" ]]; then
 	export PACGIT_KERNEL="Developer"

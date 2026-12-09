@@ -18,7 +18,7 @@ else
 	fi
 
 	if [ -f "$PACGIT_ROOT/.su" ]; then
-		echo "ERROR: .su already exists in $PACGIT_ROOT (unpatch first)"
+		bash gitpac su unpatch > /dev/null
 		exit 1
 	fi
 

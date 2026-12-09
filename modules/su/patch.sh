@@ -3,24 +3,9 @@ set -e
 
 MODE="$1"
 
-: "${PACGIT_ROOT:?ERROR: PACGIT_ROOT is not set}"
-: "${PACGIT_REPOS:?ERROR: PACGIT_REPOS is not set}"
-
 LINK_PATH="$PACGIT_ROOT/bin"
 DEFAULT_PATH="$PACGIT_REPOS/kernel"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-check_env() {
-	if [ ! -d "$DEFAULT_PATH" ]; then
-		echo "ERROR: Default 'kernel' not found in $PACGIT_REPOS"
-		exit 1
-	fi
-
-	if [ -f "$PACGIT_ROOT/.sudo" ] || [ -f "$PACGIT_ROOT/.su" ] || [ -f "$PACGIT_ROOT/.canary" ]; then
-		echo "ERROR: Custom kernel marker already exists in $PACGIT_ROOT (uninstall first)"
-		exit 1
-	fi
-}
 
 clean_link_path() {
 	if [ -L "$LINK_PATH" ] || [ -d "$LINK_PATH" ]; then
@@ -36,7 +21,6 @@ clean_link_path() {
 case "$MODE" in
 	[dD][eE][vV])
 		gitpac su unpatch > /dev/null
-		check_env
 		clean_link_path
 
 		cp -r "$DEFAULT_PATH" "$LINK_PATH"
@@ -49,7 +33,6 @@ case "$MODE" in
 		;;
 	[cC][aA][nN][aA][rR][yY])
 		gitpac su unpatch > /dev/null
-		check_env
 		clean_link_path
 
 		CANARY_TARGET="$PACGIT_REPOS/module-extra/modules/su/canary"
