@@ -34,7 +34,7 @@ clean_link_path() {
 }
 
 case "$MODE" in
-	dev)
+	[dD][eE][vV])
 		gitpac su unpatch > /dev/null
 		check_env
 		clean_link_path
@@ -47,7 +47,7 @@ case "$MODE" in
 		touch "$PACGIT_ROOT/.su"
 		echo "Developer kernel patched!"
 		;;
-	canary)
+	[cC][aA][nN][aA][rR][yY])
 		gitpac su unpatch > /dev/null
 		check_env
 		clean_link_path
@@ -64,8 +64,12 @@ case "$MODE" in
 		touch "$PACGIT_ROOT/.canary"
 		echo "Canary kernel patched!"
 		;;
+	[sS][tT][aA][nN][dD][aA][rR][dD])
+		gitpac su unpatch > /dev/null
+		echo "Standard kernel patched!"
+		;;
 	*)
-		echo "Usage: pacgit su patch <dev|canary>"
+		echo "Usage: pacgit su patch <dev|canary|standard>"
 		exit 1
 		;;
 esac
