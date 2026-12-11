@@ -17,14 +17,24 @@ run_canary() {
 		fi
 }
 
+
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
     export PACGIT_OS="windows"
+	if [[ -f "$USERPROFILE/.local/share/pacgit/settings" ]]; then
+		source "$USERPROFILE/.local/share/pacgit/settings"
+	fi
 	export PACGIT_ROOT="$USERPROFILE/.local/share/pacgit"
 elif [[ "$OSTYPE" == "linux"* ]]; then
     export PACGIT_OS="linux"
+	if [[ -f "$USERPROFILE/.local/share/pacgit/settings" ]]; then
+		source "$USERPROFILE/.local/share/pacgit/settings"
+	fi
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
 else
-	export PACGIT_OS="unknown"
+    export PACGIT_OS="unknown"
+    if [[ -f "$USERPROFILE/.local/share/pacgit/settings" ]]; then
+		source "$USERPROFILE/.local/share/pacgit/settings"
+	fi
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
 fi
 export PACGIT_BIN="$PACGIT_ROOT/bin"
@@ -35,9 +45,6 @@ export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
 mkdir -p "$PACGIT_REPOS"
 mkdir -p "$PACGIT_MODULE_HELP"
 
-if [[ -f "$PACGIT_ROOT/settings" ]]; then
-	source "$PACGIT_ROOT/settings"
-fi
 
 case "$CMD" in
 	-S|--sync)     							run_canary "install.sh" "$@" ;;
