@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+echo [$1] [$2] [$4] [$3] [$5]
 set -e
 
 SETTINGS_FILE="$PACGIT_ROOT/settings"
@@ -20,7 +21,7 @@ ensure_settings
 
 case "$CMD" in
 	add)
-		if [ -z "$KEY" ] || [ -z "$3" ]; then
+		if [ -z "$KEY" ] || [ -z "$VAL" ]; then
 			echo "Usage: pacgit settings add <KEY> <VALUE>"
 			exit 1
 		fi
