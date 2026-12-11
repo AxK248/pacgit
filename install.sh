@@ -96,3 +96,4 @@ then
 fi
 
 echo "WARNING: script can't get information about your system."
+exit 1
