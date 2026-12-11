@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-echo [$1] [$2] [$4] [$3] [$5]
 set -e
 
 SETTINGS_FILE="$PACGIT_ROOT/settings"
