@@ -8,7 +8,7 @@ case "$1" in
 	unpatch)   exec bash ./unpatch.sh "${@:2}" ;;
 	install)   exec bash ./install.sh "${@:2}" ;;
 	info)      exec bash ./info.sh "${@:2}" ;;
-	""|" ")    echo "Nothing..." ;;
+	""|" ")    echo "Usage: pacgit su <patch|unpatch|install|info>" ;;
 	*)
 		echo "WARNING: Command '$1' not found"
 		exit 1
