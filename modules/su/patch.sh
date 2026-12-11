@@ -18,8 +18,8 @@ clean_link_path() {
 	fi
 }
 
-case "$MODE" in
-	[dD][eE][vV])
+case "${MODE,,}" in
+	dev)
 		gitpac su unpatch > /dev/null
 		clean_link_path
 
@@ -31,7 +31,7 @@ case "$MODE" in
 		touch "$PACGIT_ROOT/.su"
 		echo "Developer kernel patched!"
 		;;
-	[cC][aA][nN][aA][rR][yY])
+	canary)
 		gitpac su unpatch > /dev/null
 		clean_link_path
 
@@ -47,7 +47,7 @@ case "$MODE" in
 		touch "$PACGIT_ROOT/.canary"
 		echo "Canary kernel patched!"
 		;;
-	[sS][tT][aA][nN][dD][aA][rR][dD])
+	standard)
 		gitpac su unpatch > /dev/null
 		echo "Standard kernel patched!"
 		;;

@@ -2,7 +2,7 @@
 
 LINK_PATH="$PACGIT_ROOT/bin"
 DEFAULT_PATH="$PACGIT_REPOS/kernel"
-DELETED_KERNEL="$(gitpac su info)"
+DELETED_KERNEL="$(gitpac su info kernel)"
 
 if [ ! -d "$DEFAULT_PATH" ]; then
 	echo "ERROR: Default 'kernel' not found in $PACGIT_REPOS"

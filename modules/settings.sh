@@ -14,7 +14,6 @@ ensure_settings() {
 	if [ ! -f "$SETTINGS_FILE" ]; then
 		cat << EOF > "$SETTINGS_FILE"
 # Pacgit settings
-export KERNEL=\$(gitpac su info)
 export LIMIT_QUERY=15
 EOF
 		echo "-> Auto-created settings file: $SETTINGS_FILE"
