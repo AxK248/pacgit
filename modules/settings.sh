@@ -3,7 +3,6 @@ set -e
 
 : "${PACGIT_ROOT:?ERROR: PACGIT_ROOT is not set}"
 
-# Если pacgit передал имя самого модуля первым аргументом — убираем его
 [[ "$1" == "settings" ]] && shift
 
 SETTINGS_FILE="$PACGIT_ROOT/settings"
@@ -25,9 +24,9 @@ EOF
 ensure_settings
 
 case "$CMD" in
-	set)
+	add)
 		if [ -z "$KEY" ] || [ -z "$3" ]; then
-			echo "Usage: pacgit settings set <KEY> <VALUE>"
+			echo "Usage: pacgit settings add <KEY> <VALUE>"
 			exit 1
 		fi
 
@@ -68,7 +67,7 @@ case "$CMD" in
 		cat "$SETTINGS_FILE"
 		;;
 	*)
-		echo "Usage: pacgit settings <set|get|rm|ls> "
+		echo "Usage: pacgit settings <add|get|rm|ls> "
 		exit 1
 		;;
 esac

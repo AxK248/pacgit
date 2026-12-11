@@ -26,14 +26,14 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	export PACGIT_ROOT="$USERPROFILE/.local/share/pacgit"
 elif [[ "$OSTYPE" == "linux"* ]]; then
     export PACGIT_OS="linux"
-	if [[ -f "$USERPROFILE/.local/share/pacgit/settings" ]]; then
-		source "$USERPROFILE/.local/share/pacgit/settings"
+	if [[ -f "$HOME/.local/share/pacgit/settings" ]]; then
+		source "$HOME/.local/share/pacgit/settings"
 	fi
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
 else
     export PACGIT_OS="unknown"
-    if [[ -f "$USERPROFILE/.local/share/pacgit/settings" ]]; then
-		source "$USERPROFILE/.local/share/pacgit/settings"
+    if [[ -f "$HOME/.local/share/pacgit/settings" ]]; then
+		source "$HOME/.local/share/pacgit/settings"
 	fi
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
 fi
