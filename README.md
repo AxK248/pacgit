@@ -33,7 +33,6 @@ bash <(curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/uninstal
 | `pacgit -Sb <user> <repo>` | Install a repository release (only latest) | `pacgit -Sb someone project` |
 | `pacgit -Syu` | Update all installed repositories and releases | `pacgit -Syu` |
 | `pacgit -Su <repos>` | Update specified repositories | `pacgit -Su kernel` |
-| `pacgit -Sub <repos>` | Update specified repositories-releases | `pacgit -Sub project` |
 | `pacgit -Ss <query>` | Search in github | `pacgit -Ss pacgit` |
 | `pacgit -R <repos>` | Remove a repository | `pacgit -R pacgit` |
 | `pacgit -Q` | List installed repositories | `pacgit -Q` |
@@ -58,7 +57,7 @@ pacgit <module_name>
 | `pacgit reset <repo>` | Restore repository to default (branch saves, reset only your local changes) | `pacgit reset kernel` |
 | `pacgit run <shell> <repo> <file \| path to file from repo>` | Run a script from repositories with any shell | `pacgit run bash kernel pacgit` |
 | `pacgit su <info \| install \| uninstall \| patch> <path to folder in repo \| repo>` | Change kernel on develop kernel or installed repository | `pacgit su install kernel` |
-| `pacgit settings <set \| get \| rm \| ls>` | Set a settings like $PACGIT_\* or just KERNEL=standard | `pacgit settings add MYSETT \$@` |
+| `pacgit settings <add \| get \| rm \| ls>` | Set a settings like $PACGIT_\* or just KERNEL=standard | `pacgit settings add MYSETT \$@` |
 
 ### Kernels of PacGit
 
@@ -76,9 +75,9 @@ Anyone can create and share their own module repository using the exact same str
 ```text
 your-repo/
 └── modules/
-    ├── my-module.sh       # Executable module script
+    ├── my-module.sh		    # Executable module script
     └── help/
-        └── my-module      # Optional documentation for `pacgit help`
+        └── my-module.help		# Optional documentation for `pacgit help`
 ```
 
 Users can then install and activate your modules with:
