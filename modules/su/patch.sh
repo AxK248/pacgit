@@ -31,6 +31,18 @@ case "${MODE,,}" in
 		touch "$PACGIT_ROOT/.su"
 		echo "Developer kernel patched!"
 		;;
+	dev-preview)
+		gitpac su unpatch > /dev/null
+		clean_link_path
+
+		cp -r "$DEFAULT_PATH" "$LINK_PATH"
+		rm -rf "$LINK_PATH/.git"
+		rm -f "$LINK_PATH/pacgit"
+		cp "$SCRIPT_DIR/dev/pacgit-preview" "$LINK_PATH/pacgit"
+		chmod +x "$LINK_PATH/pacgit" &
+		touch "$PACGIT_ROOT/.su"
+		echo "Developer kernel patched!"
+		;;
 	canary)
 		gitpac su unpatch > /dev/null
 		clean_link_path
@@ -52,7 +64,7 @@ case "${MODE,,}" in
 		echo "Standard kernel patched!"
 		;;
 	*)
-		echo "Usage: pacgit su patch <dev|canary|standard>"
+		echo "Usage: pacgit su patch <dev|dev-preview|canary|standard>"
 		exit 1
 		;;
 esac
