@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
 set -e
 
-: "${PACGIT_ROOT:?ERROR: PACGIT_ROOT is not set}"
-
-[[ "$1" == "settings" ]] && shift
-
 SETTINGS_FILE="$PACGIT_ROOT/settings"
 CMD="$1"
 KEY="$2"
