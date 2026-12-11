@@ -7,12 +7,12 @@ update_bin() {
 	local file=$(ls "$dir/.pacgit"/*.txt | xargs -n1 basename | grep -v -E '^(source|updated_at)\.txt$' | sed 's/\.txt$//')
 	local local_updated=$(cat "$dir/.pacgit/updated_at.txt" 2>/dev/null)
 
-	echo "-> Checking $repo ($slug)..."
+	echo "-> Checking \"$repo\"..."
 	local response=$(curl -sL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$slug/releases/latest")
 	local assets=$(echo "$response" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4 | xargs -n1 basename 2>/dev/null)
 
 	if [ -z "$assets" ]; then
-		echo "-> Failed to check $repo"
+		echo "Failed to check $repo"
 		return 1
 	fi
 
@@ -26,25 +26,20 @@ update_bin() {
 		}
 	')
 	if echo "$assets" | grep -Fxq "$file" && [ "$local_updated" == "$remote_updated" ]; then
-		echo "-> $repo is up to date"
+		echo "Already up to date"
 	else
-		echo "-> New release found for $repo!"
+		echo "New release found for $repo!"
 		bash "$PACGIT_BIN/install-bin.sh" -Sb "$slug"
 	fi
 }
 
 if [[ "$1" == "-Syu" ]] || [[ "$1" == "--update" && $# -eq 1 ]]; then
-	echo ":: Sync all cloned repositories in $PACGIT_REPOS..."
+	echo ":: Sync all repositories in $PACGIT_REPOS..."
 	for dir in "$PACGIT_REPOS"/*/; do
 		if [ -d "$dir/.git" ]; then
 			echo "-> Updating $(basename "$dir")..."
 			git -C "$dir" pull
-		fi
-	done
-
-	echo ":: Sync all releases in $PACGIT_REPOS..."
-	for dir in "$PACGIT_REPOS"/*/; do
-		if [ -d "$dir/.pacgit" ]; then
+		elif [ -d "$dir/.pacgit" ]; then
 			update_bin "$dir"
 		fi
 	done
