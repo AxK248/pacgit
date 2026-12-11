@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
+shift
 
 if [ $# -eq 0 ]; then
 	echo "Usage: pacgit -Ss <query>"
 	exit 1
 fi
-
-shift
 
 QUERY="${*// /+}"
 if [[ -z "$LIMIT_QUERY" ]]; then
