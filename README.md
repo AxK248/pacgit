@@ -5,6 +5,9 @@
 ![Rolling-Release](https://img.shields.io/badge/release-rolling-brightgreen.svg)
 
 A lightweight CLI tool that lets you manage GitHub repositories using familiar `pacman` / `yay` syntax.
+(Note: The source code is split across different branches.
+If you want to inspect the project before installing, please check the binarys,
+module-extra, and windows branches.)
 
 **Supported platforms:** Linux, Windows (via Git Bash).
 
