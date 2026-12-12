@@ -10,7 +10,7 @@ A lightweight CLI tool that lets you manage GitHub repositories using familiar `
 
 ---
 
-## 📦 Installation
+## Installation
 
 ### Linux & Windows (Git Bash) Installer
 ```bash
@@ -25,7 +25,7 @@ bash <(curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/uninstal
 ### Mini Demo
 ![demo.gif](demo.gif)
 
-## 🚀 Usage
+## Usage
 
 | Command | Description | Example |
 | :--- | :--- | :--- |
@@ -42,7 +42,7 @@ bash <(curl -fssL "https://raw.githubusercontent.com/AxK248/pacgit/main/uninstal
 
 ---
 
-## 🧩 Custom Modules
+## Custom Modules
 
 You can extend `pacgit` by adding `.sh` scripts into the `modules/` directory. Run them simply by calling their filename without the extension:
 ```bash
