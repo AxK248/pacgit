@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
+shift
 
 if [ $# -eq 0 ]; then
 	echo "Usage: pacgit -R <repo_name> [repo_name]"
