@@ -22,7 +22,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	chmod +x "$PACGIT_ROOT/repos/windows/pacgit" "$PACGIT_ROOT/repos/windows/gitpac"
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.local\\share\\pacgit\\bin" "%USERPROFILE%\\.local\\share\\pacgit\\repos\\kernel""
 	cmd.exe //c "mklink /J "%USERPROFILE%\\.local\\share\\pacgit\\windows" "%USERPROFILE%\\.local\\share\\pacgit\\repos\\windows""
-	cmd.exe //c "%USERPROFILE%\\.local\\share\\pacgit\\windows\\register.bat"
+	cmd.exe //c "%USERPROFILE%\\.local\\share\\pacgit\\windows\\register-pacgit.bat"
 	cmd.exe //c "mklink /J "%USERPROFILE%\\pacgit" "%USERPROFILE%\\.local\\share\\pacgit\\repos""
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in
