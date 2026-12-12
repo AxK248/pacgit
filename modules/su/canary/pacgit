@@ -16,6 +16,14 @@ run_canary() {
 			exec bash "$PACGIT_REPOS/kernel/$module" "$@"
 		fi
 }
+call_canary() {
+    local module="$1"; shift
+    if [[ -f "$PACGIT_BIN/$module" ]]; then
+        bash "$PACGIT_BIN/$module" "$@"
+    else
+        bash "$PACGIT_REPOS/kernel/$module" "$@"
+    fi
+}
 
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
@@ -48,11 +56,16 @@ mkdir -p "$PACGIT_MODULE_HELP"
 
 case "$CMD" in
 	-S|--sync)     							run_canary "install.sh" "$@" ;;
+	-Sm|--sync-make)						call_canary "install.sh" "$@" && run_canary "makepac.sh" "$@" ;;
 	-Sb|--sync-bin)							run_canary "install-bin.sh" "$@" ;;
+	-Sbm|--sync-bin-make)					call_canary "install-bin.sh" "$@" && run_canary "makepac.sh" "$@" ;;
+	-m|--make)								run_canary "makepac.sh" "$@" ;;
 	-Syu|--update|-Su)	 					run_canary "update.sh" "$@" ;;
 	-Ss|--search)							run_canary "search.sh" "$@" ;;
 	-R|--remove)   							run_canary "remove.sh" "$@" ;;
-	-Q|-Qq|--query)    						run_canary "query.sh" "$@" ;;
+	-Rms)									pacgit -R "${@:2}" ; pacgit -m --remove "${@:2}" ;;
+	-Rm|--remove-make) 						pacgit -m --remove "${@:2}" ;;
+	-Q|-Qq|--query|-Qm) 					run_canary "query.sh" "$@" ;;
 	--run)         							run_canary "runner.sh" "$@" ;;
 	""|" ")        							echo "Nothing..."  ;;
 	*)
