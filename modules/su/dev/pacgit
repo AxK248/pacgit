@@ -7,7 +7,6 @@ fi
 
 CMD=$1
 
-
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
     export PACGIT_OS="windows"
 	export PACGIT_ROOT="$USERPROFILE/.local/share/pacgit"
@@ -26,25 +25,27 @@ export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
 mkdir -p "$PACGIT_REPOS"
 mkdir -p "$PACGIT_MODULE_HELP"
 
+run_dev() {
+		local module="$CMD"
+		shift
+		if [[ -f "$PACGIT_MODULE/$module.sh" ]]; then
+			exec bash "$PACGIT_MODULE/$module.sh" "${@:2}"
+		elif [[ -f "$PACGIT_BIN/$module.sh" ]]; then
+			exec bash "$PACGIT_BIN/$module.sh" "$@"
+		else
+			echo "WARNING: Module '$CMD' not found"
+			exit 1
+		fi
+}
 
 case "$CMD" in
 	-S|--sync)     							exec bash "$PACGIT_BIN/install.sh" "$@" ;;
 	-Sb|--sync-bin)							exec bash "$PACGIT_BIN/install-bin.sh" "$@" ;;
-	-Syu|--update|-Su|-Sub) 				exec bash "$PACGIT_BIN/update.sh" "$@" ;;
+	-Syu|--update|-Su) 						exec bash "$PACGIT_BIN/update.sh" "$@" ;;
 	-Ss|--search)							exec bash "$PACGIT_BIN/search.sh" "$@" ;;
 	-R|--remove)   							exec bash "$PACGIT_BIN/remove.sh" "$@" ;;
 	-Q|-Qq|--query)    						exec bash "$PACGIT_BIN/query.sh" "$@" ;;
 	--run)         							exec bash "$PACGIT_BIN/runner.sh" "$@" ;;
 	""|" ")        							echo "Nothing..."  ;;
-	*)
-		MODULE_PATH="$PACGIT_MODULE/$1.sh"
-		if [[ -f $PACGIT_BIN/$1.sh ]]; then
-			exec bash "$PACGIT_BIN/$1.sh" "$@"
-		elif [[ -f "$MODULE_PATH" ]]; then
-			exec bash "$MODULE_PATH" "${@:2}"
-		else
-			echo "WARNING: Module '$1' not found"
-			exit 1
-		fi
-		;;
+	*)										run_dev "$CMD" "$@" ;;
 esac
