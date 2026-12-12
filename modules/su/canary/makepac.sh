@@ -55,7 +55,7 @@ pac_remove() {
             rm -rf "$target"
         else
             echo ":: Root privileges required to remove $target"
-            gsudo rm -rf "$target"
+            $gsudo rm -rf "$target"
         fi
     fi
 }
@@ -71,13 +71,16 @@ pac_link() {
         echo ":: Linked '$cmd_name' -> $abs_target"
     elif [[ "$PACGIT_OS" == "windows" ]]; then
         local target_dir=$(dirname "$abs_target")
-        "$PACGIT_REPOS/windows/register-make.bat" add "$target_dir"
+        "$PACGIT_REPOS/windows/register-make.bat" "$abs_target"
     fi
 
 }
 
 pac_unlink() {
-    local cmd_name="$1"
+    local target_bin="$1"
+    local cmd_name="${2:-$(basename "$target_bin")}"
+    local abs_target
+    abs_target=$(readlink -f "$target_bin" 2>/dev/null || echo "$target_bin")
     if [[ "$PACGIT_OS" == "linux" ]]; then
         if [ -L "$USER_BIN/$cmd_name" ] || [ -e "$USER_BIN/$cmd_name" ]; then
             rm -f "$USER_BIN/$cmd_name"
@@ -85,7 +88,7 @@ pac_unlink() {
         fi
     elif [[ "$PACGIT_OS" == "windows" ]]; then
         local target_dir=$(dirname "$1")
-        "$PACGIT_REPOS/windows/register-make.bat" remove "$target_dir"
+        "$PACGIT_REPOS/windows/register-unmake.bat" "$abs_target"
     fi
 
 }
