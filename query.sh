@@ -10,8 +10,8 @@ if [ -z "$(ls -A "$PACGIT_REPOS")" ]; then
 	exit 0
 fi
 
-[ "$QUIET" = false ] && echo
 
+echo
 for dir in "$PACGIT_REPOS"/*/; do
 	[ -d "$dir" ] || continue
 	NAME=$(basename "$dir")

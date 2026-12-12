@@ -16,7 +16,8 @@ else
         BRANCH="$4"
 fi
 
-if [ "$AUTHOR/$REPO/$BRANCH" == "AxK248/pacgit/module-extra" ]; then
+if [ "${AUTHOR,,}/${REPO,,}/${BRANCH,,}" == "axk248/pacgit/module-extra" ]; then
+        echo ":: Cloning $AUTHOR/$REPO (branch: $BRANCH)..."
         git clone -b module-extra https://github.com/AxK248/pacgit "$PACGIT_REPOS/module-extra"
         exit 0
 fi

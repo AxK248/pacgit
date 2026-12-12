@@ -2,7 +2,7 @@
 shift
 
 if [ $# -eq 0 ]; then
-	echo "Usage: pacgit -Sb <author/repo | author repo>"
+	echo "Usage: pacgit -Sb <author> <repo>"
 	exit 1
 fi
 
@@ -11,7 +11,7 @@ install_one_bin() {
 	local REPO="$2"
 
 	if [ -z "$AUTHOR" ] || [ -z "$REPO" ]; then
-		echo "Usage: pacgit -Sb <author/repo | author repo>"
+		echo "Usage: pacgit -Sb <author> <repo>"
 		return 1
 	fi
 
