@@ -48,7 +48,7 @@ fi
 if [[ "$1" == "-Su" ]] || [[ "$1" == "--update" && $# -gt 1 ]]; then
 	shift
 	if [[ $# -eq 0 ]]; then
-		echo "WARNING: print name of repositories."
+		echo "Usage: pacgit -Su <repo_name> [repos_names]."
 		exit 1
 	fi
 
