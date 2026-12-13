@@ -23,6 +23,7 @@ check_pcgbuild() {
 		echo "-> PCGBUILD hash matches, up to date."
 	else
 		echo "-> PCGBUILD changed, reinstalling '$repo'..."
+		bash pacgit -m --remove "$repo"
 		bash pacgit -m "$repo"
 	fi
 }
@@ -35,7 +36,7 @@ update_bin() {
 	local local_updated=$(cat "$dir/.pacgit/updated_at.txt" 2>/dev/null)
 
 	echo "-> Checking \"$repo\"..."
-	local response=$(curl -sL -H "Accept: application/vnd.github+json" "https://github.com")
+	local response=$(curl -sL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$slug/releases/latest")
 	local assets=$(echo "$response" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4 | xargs -n1 basename 2>/dev/null)
 
 	if [ -z "$assets" ]; then

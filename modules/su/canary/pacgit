@@ -28,10 +28,10 @@ call_canary() {
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
     export PACGIT_OS="windows"
-	if [[ -f "$USERPROFILE/.local/share/pacgit/settings" ]]; then
-		source "$USERPROFILE/.local/share/pacgit/settings"
+	if [[ -f "$LOCALAPPDATA/pacgit/settings" ]]; then
+		source "$LOCALAPPDATA/pacgit/settings"
 	fi
-	export PACGIT_ROOT="$USERPROFILE/.local/share/pacgit"
+	export PACGIT_ROOT="$LOCALAPPDATA/Programs/pacgit"
 elif [[ "$OSTYPE" == "linux"* ]]; then
     export PACGIT_OS="linux"
 	if [[ -f "$HOME/.local/share/pacgit/settings" ]]; then
@@ -59,13 +59,13 @@ case "$CMD" in
 	-Sm|--sync-make)						call_canary "install.sh" "$@" && run_canary "makepac.sh" "$@" ;;
 	-Sb|--sync-bin)							run_canary "install-bin.sh" "$@" ;;
 	-Sbm|--sync-bin-make)					call_canary "install-bin.sh" "$@" && run_canary "makepac.sh" "$@" ;;
-	-m|--make)								run_canary "makepac.sh" "$@" ;;
+	-m|--make|-lm|--local-make)				run_canary "makepac.sh" "$@" ;;
 	-Syu|--update|-Su)	 					run_canary "update.sh" "$@" ;;
 	-Ss|--search)							run_canary "search.sh" "$@" ;;
 	-R|--remove)   							run_canary "remove.sh" "$@" ;;
 	-Rms)									pacgit -R "${@:2}" ; pacgit -m --remove "${@:2}" ;;
 	-Rm|--remove-make) 						pacgit -m --remove "${@:2}" ;;
-	-Q|-Qq|--query|-Qm) 					run_canary "query.sh" "$@" ;;
+	-Q|-Qq|-Qmq|-Qqm|--query|-Qm) 			run_canary "query.sh" "$@" ;;
 	--run)         							run_canary "runner.sh" "$@" ;;
 	""|" ")        							echo "Nothing..."  ;;
 	*)
