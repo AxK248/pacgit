@@ -92,7 +92,6 @@ install_one_bin() {
 	touch "$TARGET_DIR/.pacgit/$ASSET_NAME.txt"
 
 	local ASSET_UPDATED
-	local ASSET_UPDATED
 	ASSET_UPDATED=$(echo "$RESPONSE" | tr '\n' ' ' | grep -oE "\"name\":[[:space:]]*\"$ASSET_NAME\".*?\"browser_download_url\"" | grep -oE '"updated_at":[[:space:]]*"[^"]+"' | cut -d'"' -f4 | head -n1)
 	echo "$ASSET_UPDATED" > "$TARGET_DIR/.pacgit/updated_at.txt"
 
