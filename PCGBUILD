@@ -32,13 +32,16 @@ remove_linux() {
 }
 
 # --- WINDOWS ---
+build_windows() {
+    gcc main.c -o my-tool.exe
+}
 
 package_windows() { # folder support
-    pac_install "." "$LOCALAPPDATA/Programs/my-tool/my-tool.exe"
-    pac_link "$LOCALAPPDATA/Programs/my-tool/my-tool.exe"
+    pac_install "./my-tool.exe" "$LOCALAPPDATA/Programs/my-tool/my-tool.exe"
+    pac_link "$LOCALAPPDATA/Programs/my-tool"
 }
 
 remove_windows() { # folder support
-    pac_unlink "$LOCALAPPDATA/Programs/pacgit"
-    pac_remove "$LOCALAPPDATA/Programs/pacgit"
+    pac_unlink "$LOCALAPPDATA/Programs/my-tool/my-tool.exe"
+    pac_remove "$LOCALAPPDATA/Programs/my-tool"
 }
