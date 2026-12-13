@@ -1,0 +1,44 @@
+pkgname="pacgit"
+pkgver="1.0.0"
+
+# Тип источника (оставь пустым или "local", если собираешь из файлов самого репо):
+# 1. local — копирует папку или файл из репо по указанному path
+# source="local"
+# path="."
+
+# 2. url — скачивает файл; archive (опционально): tar.gz | tar.xz | tar.bz2 | zip | 7z | rar
+# source="url"
+# url="https://example.com"
+# archive="tar.gz"
+
+# 3. git — клонирует репозиторий; branch (опционально)
+source="git"
+url="https://github.com/AxK248/pacgit"
+branch="binarys"
+
+# --- LINUX ---
+build_linux() {
+    gcc main.c -o my-tool
+}
+
+package_linux() {
+    pac_install "./my-tool" "/usr/local/bin/my-tool"
+    pac_link "/usr/local/bin/my-tool"
+}
+
+remove_linux() {
+    pac_unlink "my-tool"
+    pac_remove "/usr/local/bin/my-tool"
+}
+
+# --- WINDOWS ---
+
+package_windows() {
+    pac_install "." "$LOCALAPPDATA/Programs/pacgit"
+    pac_link "$LOCALAPPDATA/Programs/pacgit"
+}
+
+remove_windows() {
+    pac_unlink "$LOCALAPPDATA/Programs/pacgit"
+    pac_remove "$LOCALAPPDATA/Programs/pacgit"
+}
