@@ -8,7 +8,7 @@ MODE="make"
 ACTION="install"
 [[ "$1" == "--remove" ]] && ACTION="remove" && shift
 
-[ "$MODE" != "local" ] && [ $# -eq 0 ] && echo "Usage: pacgit -m <repo1> [repo2 ...]" && exit 1
+[ "$MODE" != "local" ] && [ $# -eq 0 ] && echo "Usage: pacgit -m <repo> [repo ...]" && exit 1
 
 STATE_DIR="$PACGIT_REPOS/.pcgbuilded"
 USER_BIN="$HOME/.local/bin"

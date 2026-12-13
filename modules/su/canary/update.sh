@@ -99,7 +99,7 @@ fi
 if [[ "$1" == "-Su" ]] || [[ "$1" == "--update" && $# -gt 1 ]]; then
 	shift
 	if [[ $# -eq 0 ]]; then
-		echo "Usage: pacgit -Su <repo_name> [repos_names]."
+		echo "Usage: pacgit -Su <repo> [repo ...]."
 		exit 1
 	fi
 
