@@ -13,7 +13,6 @@ done
 
 STATE_DIR="$PACGIT_REPOS/.pcgbuilded"
 
-# Режим -Qm: выводим только пакеты, установленные через PCGBUILD
 if [ "$ONLY_MADE" = true ]; then
 	if [ ! -d "$STATE_DIR" ] || [ -z "$(ls -A "$STATE_DIR"/*.PCGBUILD 2>/dev/null)" ]; then
 		[ "$QUIET" = false ] && echo "No PCGBUILD packages installed"
@@ -35,7 +34,6 @@ if [ "$ONLY_MADE" = true ]; then
 	exit 0
 fi
 
-# Стандартный режим -Q / -Qq
 if [ -z "$(ls -A "$PACGIT_REPOS" 2>/dev/null)" ]; then
 	[ "$QUIET" = false ] && echo "No installed repositories found"
 	exit 0
@@ -66,7 +64,7 @@ for dir in "$PACGIT_REPOS"/*/; do
 			SOURCE=$(cat "$dir/.pacgit/source.txt" 2>/dev/null)
 			MARKER=$(find "$dir/.pacgit" -maxdepth 1 -name "*.txt" ! -name "source.txt" ! -name "updated_at.txt" | head -n 1)
 			ASSET=$(basename "$MARKER" .txt)
-			echo "$NAME [bin: $ASSET]$MADE_TAG --> 'https://github.com'"
+			echo "$NAME [bin: $ASSET]$MADE_TAG --> 'https://github.com/$SOURCE'"
 		fi
 	fi
 done
