@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-bash $USERPROFILE/.local/share/pacgit/bin/pacgit $@
+bash $LOCALAPPDATA/Programs/pacgit/bin/pacgit $@
