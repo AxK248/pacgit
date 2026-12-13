@@ -9,7 +9,7 @@ CMD=$1
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
     export PACGIT_OS="windows"
-	export PACGIT_ROOT="$LOCALAPPDATA/pacgit"
+	export PACGIT_ROOT="$LOCALAPPDATA/Programs/pacgit"
 elif [[ "$OSTYPE" == "linux"* ]]; then
     export PACGIT_OS="linux"
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
