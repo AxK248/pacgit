@@ -71,7 +71,6 @@ pac_link() {
         ln -sf "$abs_target" "$USER_BIN/$cmd_name"
         echo ":: Linked '$cmd_name' -> $abs_target"
     elif [[ "$PACGIT_OS" == "windows" ]]; then
-        local target_dir=$(dirname "$abs_target")
         "$PACGIT_REPOS/windows/register-make.bat" "$abs_target"
     fi
 }
@@ -81,13 +80,13 @@ pac_unlink() {
     local cmd_name="${2:-$(basename "$target_bin")}"
     local abs_target
     abs_target=$(readlink -f "$target_bin" 2>/dev/null || echo "$target_bin")
+
     if [[ "$PACGIT_OS" == "linux" ]]; then
         if [ -L "$USER_BIN/$cmd_name" ] || [ -e "$USER_BIN/$cmd_name" ]; then
             rm -f "$USER_BIN/$cmd_name"
             echo ":: Unlinked '$cmd_name' from $USER_BIN"
         fi
     elif [[ "$PACGIT_OS" == "windows" ]]; then
-        local target_dir=$(dirname "$1")
         "$PACGIT_REPOS/windows/register-unmake.bat" "$abs_target"
     fi
 }
@@ -97,12 +96,14 @@ fetch_source() {
     local src_type="${source:-local}"
 
     if [ "$src_type" == "local" ]; then
-        local rel_path="${path:-.}"
-        if [ "$rel_path" == "." ]; then
-            cp -rf "$base_dir"/* . 2>/dev/null || true
+        local target_src
+        target_src=$(readlink -f "$base_dir/${path:-.}" 2>/dev/null)
+        [ -z "$target_src" ] || [ ! -e "$target_src" ] && echo "ERROR: Path '${path:-.}' not found" && return 1
+
+        if [ -d "$target_src" ]; then
+            cp -rf "$target_src"/. . 2>/dev/null || true
         else
-            [ ! -e "$base_dir/$rel_path" ] && echo "ERROR: Path '$rel_path' not found" && return 1
-            cp -rf "$base_dir/$rel_path" .
+            cp -rf "$target_src" .
         fi
     elif [ "$src_type" == "url" ]; then
         local u_var="url_${PACGIT_OS}"; local a_var="archive_${PACGIT_OS}"
@@ -135,14 +136,12 @@ fetch_source() {
 }
 
 locate_pcgbuild() {
-    local target="$1"
+    local target="${1%.pcgbuild}"
     if [ "$MODE" == "local" ]; then
-        [ -f "$PWD/PCGBUILD" ] && echo "$PWD/PCGBUILD" && return 0
-        [ -f "$PWD/PCGBUILD/PCGBUILD" ] && echo "$PWD/PCGBUILD/PCGBUILD" && return 0
+        find "$PWD" -maxdepth 3 \( -iname "PCGBUILD" -o -iname "$target" -o -iname "$target.pcgbuild" \) -type f 2>/dev/null | head -n1
     else
         [ -f "$PACGIT_REPOS/$target/PCGBUILD" ] && echo "$PACGIT_REPOS/$target/PCGBUILD" && return 0
-        [ -f "$PACGIT_REPOS/$target/PCGBUILD/PCGBUILD" ] && echo "$PACGIT_REPOS/$target/PCGBUILD/PCGBUILD" && return 0
-        find "$PACGIT_REPOS" -maxdepth 3 -path "*/PCGBUILD/$target/PCGBUILD" 2>/dev/null | head -n1
+        find "$PACGIT_REPOS" -maxdepth 5 \( -ipath "*/pcgbuild/$target" -o -ipath "*/pcgbuild/$target.pcgbuild" -o -ipath "*/pcgbuild/$target/pcgbuild" \) -type f 2>/dev/null | head -n1
     fi
 }
 
@@ -150,65 +149,67 @@ export -f pac_install pac_remove pac_link pac_unlink
 
 process_one() {
     local REPO="$1"
+    local FILE_ID="${REPO%.pcgbuild}"
     local PCG_FILE
+
     if [ "$ACTION" == "remove" ]; then
-        PCG_FILE="$STATE_DIR/$REPO.PCGBUILD"
+        PCG_FILE="$STATE_DIR/$FILE_ID.PCGBUILD"
     else
-        PCG_FILE=$(locate_pcgbuild "$REPO")
+        PCG_FILE=$(locate_pcgbuild "$FILE_ID")
     fi
 
     [ ! -f "$PCG_FILE" ] && echo "ERROR: PCGBUILD not found for '$REPO'" && return 1
     local ORIGIN_DIR=$(dirname "$PCG_FILE")
-    [ "$(basename "$ORIGIN_DIR")" == "PCGBUILD" ] && ORIGIN_DIR=$(dirname "$ORIGIN_DIR")
+    [[ "$(basename "$ORIGIN_DIR")" =~ ^[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]$ ]] && ORIGIN_DIR=$(dirname "$ORIGIN_DIR")
 
     if [ "$ACTION" == "install" ]; then
-        echo "=== Preview: PCGBUILD ($REPO) ==="
+        echo "=== Preview: PCGBUILD ($FILE_ID) ==="
         cat "$PCG_FILE"
         echo "=================================="
-        read -p "Build and install '$REPO' on $PACGIT_OS? [y/N]: " confirm
-        [[ ! "$confirm" =~ ^[yY]([eE][sS])?$ ]] && echo "Skipped '$REPO'." && return 0
+        read -p "Build and install '$FILE_ID' on $PACGIT_OS? [y/N]: " confirm
+        [[ ! "$confirm" =~ ^[yY]([eE][sS])?$ ]] && echo "Skipped '$FILE_ID'." && return 0
     fi
 
     (
-        local WORK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/pacgit-${REPO}.XXXXXX")
-        trap 'rm -rf "$WORK_DIR"' EXIT
+        local WORK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/pacgit-${FILE_ID}.XXXXXX")
+        trap 'chmod -R +w "$WORK_DIR" 2>/dev/null; rm -rf "$WORK_DIR"' EXIT
 
         source="local"; path="."; url=""; branch=""; archive=""; depends=()
         . "$PCG_FILE"
-        local PKG_ID="${pkgname:-$REPO}"
+        local DISPLAY_NAME="${pkgname:-$FILE_ID}"
 
         if [ "$ACTION" == "install" ]; then
             for dep in "${depends[@]}"; do
-                [ ! -f "$STATE_DIR/$dep.sha256" ] && { MODE="make" process_one "$dep" || exit 1; }
+                [ ! -f "$STATE_DIR/${dep%.pcgbuild}.sha256" ] && { MODE="make" process_one "$dep" || exit 1; }
             done
 
             cd "$WORK_DIR" || exit 1
             fetch_source "$ORIGIN_DIR" || exit 1
 
-            declare -f "prepare" >/dev/null && { echo ":: [$PKG_ID] prepare()..."; prepare || exit 1; }
-            declare -f "build_${PACGIT_OS}" >/dev/null && { echo ":: [$PKG_ID] build_${PACGIT_OS}()..."; "build_${PACGIT_OS}" || exit 1; }
+            declare -f "prepare" >/dev/null && { echo ":: [$DISPLAY_NAME] prepare()..."; prepare || exit 1; }
+            declare -f "build_${PACGIT_OS}" >/dev/null && { echo ":: [$DISPLAY_NAME] build_${PACGIT_OS}()..."; "build_${PACGIT_OS}" || exit 1; }
             declare -f "package_${PACGIT_OS}" >/dev/null || { echo "ERROR: package_${PACGIT_OS}() missing"; exit 1; }
 
-            echo ":: [$PKG_ID] package_${PACGIT_OS}()..."
+            echo ":: [$DISPLAY_NAME] package_${PACGIT_OS}()..."
             "package_${PACGIT_OS}" || exit 1
 
-            cp -f "$PCG_FILE" "$STATE_DIR/$PKG_ID.PCGBUILD"
-            sha256sum "$PCG_FILE" | awk '{print $1}' > "$STATE_DIR/$PKG_ID.sha256"
-            echo ":: Installed '$PKG_ID'!"
+            cp -f "$PCG_FILE" "$STATE_DIR/$FILE_ID.PCGBUILD"
+            sha256sum "$PCG_FILE" | awk '{print $1}' > "$STATE_DIR/$FILE_ID.sha256"
+            echo ":: Installed '$DISPLAY_NAME'!"
         else
             cd "$STATE_DIR" || exit 1
             declare -f "remove_${PACGIT_OS}" >/dev/null || { echo "WARNING: remove_${PACGIT_OS}() missing"; exit 1; }
-            echo ":: [$PKG_ID] remove_${PACGIT_OS}()..."
+            echo ":: [$DISPLAY_NAME] remove_${PACGIT_OS}()..."
             "remove_${PACGIT_OS}" || exit 1
-            rm -f "$STATE_DIR/$PKG_ID.PCGBUILD" "$STATE_DIR/$PKG_ID.sha256"
-            echo ":: Removed '$PKG_ID'."
+            rm -f "$STATE_DIR/$FILE_ID.PCGBUILD" "$STATE_DIR/$FILE_ID.sha256"
+            echo ":: Removed '$DISPLAY_NAME'."
         fi
     )
 }
 
 TARGETS=()
 if [ "$MODE" == "local" ]; then
-    TARGETS=("$(basename "$PWD")")
+    [ $# -eq 0 ] && TARGETS=("$(basename "$PWD")") || TARGETS=("$@")
 elif [ "$MODE" == "sync" ]; then
     if [[ "$1" == */* ]]; then
         for arg in "$@"; do REST="${arg#*/}"; TARGETS+=("${REST%%@*}"); done
