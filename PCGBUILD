@@ -17,11 +17,11 @@ pkgver="1.0.0"
 # branch="main"
 
 # --- LINUX ---
-build_linux() {
-    gcc main.c -o my-tool
-}
+# build_linux() {
+#     gcc main.c -o my-tool
+# }
 
-package_linux() { # if you want to a folder download just in link add file to folder's path
+package_linux() { # if you want to a folder download just in link add folder's path
     pac_install "./my-tool" "/usr/local/bin/my-tool"
     pac_link "/usr/local/bin/my-tool"
 }
@@ -32,9 +32,9 @@ remove_linux() {
 }
 
 # --- WINDOWS ---
-build_windows() {
-    gcc main.c -o my-tool.exe
-}
+# build_windows() {
+#     gcc main.c -o my-tool.exe
+# }
 
 package_windows() { # folder support
     pac_install "./my-tool.exe" "$LOCALAPPDATA/Programs/my-tool/my-tool.exe"
