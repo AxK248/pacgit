@@ -1,5 +1,51 @@
 #!/usr/bin/env bash
 
+check_pcgbuild() {
+	local pkg="$1"
+	local state_dir="$PACGIT_REPOS/.pcgbuilded"
+	local old_hash_file="$state_dir/$pkg.sha256"
+
+	[ ! -f "$old_hash_file" ] && return 0
+
+	echo ":: Checking PCGBUILD for '$pkg'..."
+
+	local pcg_file
+	pcg_file=$(find "$PACGIT_REPOS" -maxdepth 5 \( \
+		-path "$PACGIT_REPOS/$pkg/PCGBUILD" -o \
+		-ipath "*/pcgbuild/$pkg" -o \
+		-ipath "*/pcgbuild/$pkg.pcgbuild" -o \
+		-ipath "*/pcgbuild/$pkg/pcgbuild" \
+	\) -type f 2>/dev/null | head -n1)
+
+	if [ -z "$pcg_file" ] || [ ! -f "$pcg_file" ]; then
+		echo "ERROR: PCGBUILD file is missing for '$pkg'!"
+		return 1
+	fi
+
+	local old_hash new_hash
+	old_hash=$(cat "$old_hash_file")
+	new_hash=$(sha256sum "$pcg_file" | awk '{print $1}')
+
+	if [ "$old_hash" == "$new_hash" ]; then
+		echo "-> PCGBUILD hash matches, up to date."
+	else
+		echo "-> PCGBUILD changed, reinstalling '$pkg'..."
+		bash pacgit -m --remove "$pkg"
+		bash pacgit -m "$pkg"
+	fi
+}
+
+check_all_pcgbuilds() {
+	local state_dir="$PACGIT_REPOS/.pcgbuilded"
+	[ ! -d "$state_dir" ] && return 0
+
+	for hash_file in "$state_dir"/*.sha256; do
+		[ ! -f "$hash_file" ] && continue
+		local pkg=$(basename "$hash_file" .sha256)
+		check_pcgbuild "$pkg"
+	done
+}
+
 update_bin() {
 	local dir="${1%/}"
 	local repo=$(basename "$dir")
@@ -29,26 +75,31 @@ update_bin() {
 		echo "Already up to date"
 	else
 		echo "New release found for $repo!"
-		bash "$PACGIT_BIN/install-bin.sh" -Sb "$slug"
+		bash pacgit -Sb "$slug"
 	fi
 }
 
 if [[ "$1" == "-Syu" ]] || [[ "$1" == "--update" && $# -eq 1 ]]; then
 	echo ":: Sync all repositories in $PACGIT_REPOS..."
 	for dir in "$PACGIT_REPOS"/*/; do
+		[ "$(basename "$dir")" == ".pcgbuilded" ] && continue
+
 		if [ -d "$dir/.git" ]; then
-			echo "-> Updating $(basename "$dir")..."
+			repo=$(basename "$dir")
+			echo "-> Updating $repo..."
 			git -C "$dir" pull
 		elif [ -d "$dir/.pacgit" ]; then
 			update_bin "$dir"
 		fi
 	done
+
+	check_all_pcgbuilds
 fi
 
 if [[ "$1" == "-Su" ]] || [[ "$1" == "--update" && $# -gt 1 ]]; then
 	shift
 	if [[ $# -eq 0 ]]; then
-		echo "Usage: pacgit -Su <repo_name> [repos_names]."
+		echo "Usage: pacgit -Su <repo> [repo ...]."
 		exit 1
 	fi
 
@@ -58,8 +109,12 @@ if [[ "$1" == "-Su" ]] || [[ "$1" == "--update" && $# -gt 1 ]]; then
 		if [[ -d "$dir/.git" ]]; then
 			echo "-> Updating $repo..."
 			git -C "$dir" pull
+			check_pcgbuild "$repo"
 		elif [[ -d "$dir/.pacgit" ]]; then
 			update_bin "$dir"
+			check_pcgbuild "$repo"
+		elif [ -f "$PACGIT_REPOS/.pcgbuilded/$repo.sha256" ]; then
+			check_pcgbuild "$repo"
 		else
 			echo "-> Repository $repo not found in $PACGIT_REPOS"
 		fi
