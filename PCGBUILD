@@ -27,7 +27,7 @@ package_linux() { # if you want to a folder download just in link add folder's p
 }
 
 remove_linux() {
-    pac_unlink "my-tool"
+    pac_unlink "/usr/local/bin/my-tool"
     pac_remove "/usr/local/bin/my-tool"
 }
 
