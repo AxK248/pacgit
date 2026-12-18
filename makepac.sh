@@ -12,7 +12,6 @@ ACTION="install"
 
 STATE_DIR="$PACGIT_REPOS/.pcgbuilded"
 USER_BIN="$HOME/.local/bin"
-gsudo="$PACGIT_REPOS/module-extra/modules/su/dev/gsudo.exe"
 mkdir -p "$STATE_DIR" "$USER_BIN"
 
 pac_install() {
@@ -33,7 +32,7 @@ pac_install() {
             mkdir -p "$dst_dir" && cp -rf "$src" "$dst"
         else
             echo ":: Root privileges required to install into $dst_dir"
-            $gsudo mkdir -p "$dst_dir" && $gsudo cp -rf "$src" "$dst"
+            gsudo mkdir -p "$dst_dir" && gsudo cp -rf "$src" "$dst"
         fi
     fi
 }
@@ -56,7 +55,7 @@ pac_remove() {
             rm -rf "$target"
         else
             echo ":: Root privileges required to remove $target"
-            $gsudo rm -rf "$target"
+            gsudo rm -rf "$target"
         fi
     fi
 }
