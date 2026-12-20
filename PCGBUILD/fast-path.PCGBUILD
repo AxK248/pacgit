@@ -1,5 +1,5 @@
 pkgname="fast-path"
-pkgver="2.1"
+pkgver="2.3"
 
 source="url"
 url="https://github.com/AxK248/fast-path/archive/refs/heads/main.zip"
