@@ -2,12 +2,18 @@
 
 Manage GitHub repositories, release binaries, and custom build recipes on Linux and Windows (Git Bash) using familiar pacman-like flags.
 
+## Support platforms
+* Linux (My test on CachyOS)
+* Android (Termux on Android 11)
+* Windows (Git Bash and MSYS2 on UCRT64 with windows path on Windows 11 Pro)
+
 ## Install & Remove
 
 * **Install:** `bash <(curl -fsSL "https://raw.githubusercontent.com/AxK248/pacgit/refs/heads/main/install.sh")`
 * **Uninstall:** `bash <(curl -fsSL "https://raw.githubusercontent.com/AxK248/pacgit/refs/heads/main/uninstall.sh")`
 
-During setup, PacGit automatically installs `fast-path` to configure your `PATH` across Bash, Zsh, Fish, and Windows Registry.
+During setup, PacGit automatically installs `[fast-path](https://github.com/AxK248/pacgit)` to configure your `PATH` across Bash, Zsh, Fish, and Windows Registry.
+[demo.gif](demo.gif)
 
 ## Core Commands
 
