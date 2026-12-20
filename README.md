@@ -12,8 +12,8 @@ Manage GitHub repositories, release binaries, and custom build recipes on Linux 
 * **Install:** `bash <(curl -fsSL "https://raw.githubusercontent.com/AxK248/pacgit/refs/heads/main/install.sh")`
 * **Uninstall:** `bash <(curl -fsSL "https://raw.githubusercontent.com/AxK248/pacgit/refs/heads/main/uninstall.sh")`
 
-During setup, PacGit automatically installs `[fast-path](https://github.com/AxK248/pacgit)` to configure your `PATH` across Bash, Zsh, Fish, and Windows Registry.
-[demo.gif](demo.gif)
+During setup, PacGit automatically installs [fast-path](https://github.com/AxK248/pacgit) to configure your `PATH` across Bash, Zsh, Fish, and Windows Registry.
+![demo.gif](demo.gif)
 
 ## Core Commands
 
