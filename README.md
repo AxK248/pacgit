@@ -5,7 +5,7 @@ Manage GitHub repositories, release binaries, and custom build recipes on Linux 
 ## Supported platforms
 * Linux (tested on CachyOS)
 * Android (tested on Termux on Android 11)
-* Windows (tested on Git Bash, MSYS2 UCRT64 with integret windows path on Windows 11 Pro)
+* Windows (tested on Git Bash, MSYS2 UCRT64 with integrated windows path on Windows 11 Pro)
 
 ## Install & Remove
 
