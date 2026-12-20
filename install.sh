@@ -22,7 +22,8 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	chmod +x "$PACGIT_ROOT/repos/windows/pacgit" "$PACGIT_ROOT/repos/windows/gitpac"
 	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\bin" "%LOCALAPPDATA%\\Programs\\pacgit\\repos\\kernel""
 	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\windows" "%LOCALAPPDATA%\\Programs\\pacgit\\repos\\windows""
-	cmd.exe //c "%LOCALAPPDATA%\\Programs\\pacgit\\windows\\register-pacgit.bat"
+	"$PACGIT_ROOT/bin/pacgit" -m fast-path --noconfirm >/dev/null 2>&1
+	"$LOCALAPPDATA/Programs/fast-path/reg-path" add "$PACGIT_ROOT/windows;$LOCALAPPDATA/Programs/fast-path"
 	cmd.exe //c "mklink /J "%USERPROFILE%\\pacgit" "%LOCALAPPDATA%\\Programs\\pacgit\\repos""
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in
@@ -56,26 +57,8 @@ then
 	ln -sfn "$PACGIT_ROOT/bin/pacgit" "$LOCAL_BIN/pacgit"
 	ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "$LOCAL_BIN/gitpac"
 	ln -sfn "$PACGIT_ROOT/repos" "$HOME/pacgit"
-	if [[ ":$PATH:" != *":$LOCAL_BIN:"* ]]; then
-		SHELL_NAME=$(basename "${SHELL:-bash}")
-		case "$SHELL_NAME" in
-			zsh)  RC_FILE="$HOME/.zshrc" ;;
-			bash) RC_FILE="$HOME/.bashrc" ;;
-			fish) RC_FILE="$HOME/.config/fish/config.fish" ;;
-			*)    RC_FILE="$HOME/.profile" ;;
-		esac
-
-		if [ "$SHELL_NAME" = "fish" ]; then
-			mkdir -p "$(dirname "$RC_FILE")"
-			LINE='fish_add_path "$HOME/.local/bin"'
-		else
-			LINE='export PATH="$HOME/.local/bin:$PATH"'
-		fi
-
-		grep -qxF "$LINE" "$RC_FILE" 2>/dev/null || echo "$LINE" >> "$RC_FILE"
-		export PATH="$HOME/.local/bin:$PATH"
-		echo "Added $LOCAL_BIN to $RC_FILE. Restart your terminal or run: source $RC_FILE"
-	fi
+	"$PACGIT_ROOT/bin/pacgit" -m --noconfirm fast-path >/dev/null 2>&1
+	"$HOME/.local/bin/shell-path" add "$HOME/.local/bin"
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in
 		n|no)

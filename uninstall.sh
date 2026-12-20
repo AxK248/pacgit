@@ -8,8 +8,8 @@ fi
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
 	echo "Removing pacgit on Windows (Git Bash)"
-	cmd.exe //c "%LOCALAPPDATA%\\Programs\\pacgit\\windows\\unregister-pacgit.bat"
 	PACGIT_ROOT="$LOCALAPPDATA/Programs/pacgit"
+	reg-path rm "$PACGIT_ROOT/windows;$LOCALAPPDATA/Programs/fast-path"
 	rm -rf "$PACGIT_ROOT"
 	rm -f "$USERPROFILE/pacgit"
 	echo "Complete removing"
