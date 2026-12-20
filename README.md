@@ -24,12 +24,59 @@ During setup, PacGit automatically installs `fast-path` to configure your `PATH`
 Place a `PCGBUILD` file in your repo root (or inside a `pcgbuild/` folder) to define cross-platform install and removal hooks:
 
 ```bash
-pkgname="demo-cli"
+pkgname="my-tool"
 pkgver="1.0.0"
-source="local" # supports local, url, or git
+# 1: depends=("package")
+# 2: depends=("package" "package2" "package3")
+# 3: depends=(
+# 		"package"
+#		"package2"
+#		"package3"
+# )
 
-package_linux() {
-    pac_install "./demo-cli" "\$HOME/.local/bin/demo-cli"
+# Type of source (print empty or "local", if collection from files repository):
+# 1. local — copy file or folder from repository
+# source="local"
+# path="."
+
+# 2. url — download file; archive (option): tar.gz | tar.xz | tar.bz2 | zip | 7z | rar
+# source="url"
+# url="https://example.com"
+# archive="tar.gz"
+
+# 3. git — cloning repository; branch (option)
+# source="git"
+# url="https://github.com/"
+# branch="main"
+
+# --- LINUX ---
+# build_linux() {
+#	gcc main.c -o my-tool
+# }
+
+package_linux() { # if you want to a folder download just in link add folder's path
+	pac_install "./my-tool" "/usr/local/bin/my-tool"
+#	pac_link "/usr/local/bin/my-tool"
+}
+
+remove_linux() {
+#	pac_unlink "/usr/local/bin/my-tool"
+	pac_remove "/usr/local/bin/my-tool"
+}
+
+# --- WINDOWS ---
+# build_windows() {
+#	gcc main.c -o my-tool.exe
+# }
+
+package_windows() { # folder support
+	pac_install "./my-tool.exe" "$LOCALAPPDATA/Programs/my-tool/my-tool.exe"
+	pac_link "$LOCALAPPDATA/Programs/my-tool"
+}
+
+remove_windows() { # folder support
+    pac_remove "$LOCALAPPDATA/Programs/my-tool"
+	pac_unlink "$LOCALAPPDATA/Programs/my-tool/my-tool.exe"
 }
 ```
 
