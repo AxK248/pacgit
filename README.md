@@ -51,6 +51,11 @@ pkgver="1.0.0"
 # url="https://example.com"
 # archive="tar.gz"
 
+# 3. git — clone external repository (ideal for pcghub recipes)
+# source="git"
+# repo="username/repo"
+# branch="main" # optional
+
 # --- LINUX ---
 # build_linux() {
 #	gcc main.c -o my-tool
@@ -77,9 +82,10 @@ package_windows() { # folder support
 }
 
 remove_windows() { # folder support
-    pac_remove "$LOCALAPPDATA/Programs/my-tool"
-	pac_unlink "$LOCALAPPDATA/Programs/my-tool/my-tool.exe"
+	pac_unlink "$LOCALAPPDATA/Programs/my-tool"
+	pac_remove "$LOCALAPPDATA/Programs/my-tool"
 }
+
 ```
 
 ## Extensions & Kernels
