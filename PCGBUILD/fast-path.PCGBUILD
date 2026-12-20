@@ -1,0 +1,24 @@
+pkgname="fast-path"
+pkgver="1.6.3"
+
+source="url"
+url="https://github.com/AxK248/fast-path/archive/refs/heads/main.zip"
+archive="zip"
+
+# --- LINUX ---
+package_linux() {
+    pac_install "./fast-path-main/shell-path" "$HOME/.local/bin/shell-path"
+}
+
+remove_linux() {
+    pac_remove "$HOME/.local/bin/shell-path"
+}
+
+# --- WINDOWS ---
+package_windows() {
+    pac_install "./fast-path-main" "$LOCALAPPDATA/Programs/fast-path"
+}
+
+remove_windows() {
+    pac_remove "$LOCALAPPDATA/Programs/fast-path"
+}

@@ -1,12 +1,34 @@
 #!/usr/bin/env bash
 
 MODE="make"
-[[ "$1" =~ ^(-Sm|--sync-make|-Sbm|--sync-bin-make)$ ]] && MODE="sync"
-[[ "$1" =~ ^(-lm|--local-make)$ ]] && MODE="local"
-[[ "$1" =~ ^(-m|--make|-lm|--local-make|-Sm|--sync-make|-Sbm|--sync-bin-make)$ ]] && shift
-
 ACTION="install"
-[[ "$1" == "--remove" ]] && ACTION="remove" && shift
+NOCONFIRM=false
+ARGS=()
+
+for arg in "$@"; do
+    case "$arg" in
+        -Sm|--sync-make|-Sbm|--sync-bin-make)
+            MODE="sync"
+            ;;
+        -lm|--local-make)
+            MODE="local"
+            ;;
+        -m|--make)
+            MODE="make"
+            ;;
+        --remove)
+            ACTION="remove"
+            ;;
+        --noconfirm|-y)
+            NOCONFIRM=true
+            ;;
+        *)
+            ARGS+=("$arg")
+            ;;
+    esac
+done
+
+set -- "${ARGS[@]}"
 
 [ "$MODE" != "local" ] && [ $# -eq 0 ] && echo "Usage: pacgit -m <repo> [repo ...]" && exit 1
 
@@ -71,7 +93,7 @@ pac_link() {
         ln -sf "$abs_target" "$USER_BIN/$cmd_name"
         echo ":: Linked '$cmd_name' -> $abs_target"
     elif [[ "$PACGIT_OS" == "windows" ]]; then
-        "$PACGIT_REPOS/windows/register-make.bat" "$abs_target"
+        fast-path add "$abs_target"
     fi
 }
 
@@ -87,7 +109,40 @@ pac_unlink() {
             echo ":: Unlinked '$cmd_name' from $USER_BIN"
         fi
     elif [[ "$PACGIT_OS" == "windows" ]]; then
-        "$PACGIT_REPOS/windows/register-unmake.bat" "$abs_target"
+        fast-path rm "$abs_target"
+    fi
+}
+
+download_with_bar() {
+    local url="$1"
+    local out="$2"
+
+    echo "[::] Downloading $out..."
+    if command -v stdbuf >/dev/null 2>&1; then
+        curl -fL --progress-bar "$url" -o "$out" 2>&1 \
+            | stdbuf -o0 tr '\r' '\n' \
+            | awk '
+                /#+/ {
+                    match($0, /#+/)
+                    len = RLENGTH
+                    pct = int((len / 72) * 100)
+                    if (pct > 100) pct = 100
+                    filled = int((pct * 30) / 100)
+                    bar = ""
+                    for (i = 0; i < 30; i++) {
+                        if (i < filled) bar = bar "="
+                        else if (i == filled && pct < 100) bar = bar ">"
+                        else bar = bar " "
+                    }
+                    printf "\r  [%s] %3d%%", bar, pct
+                    fflush()
+                }
+                END { printf "\n" }
+            '
+        return "${PIPESTATUS[0]}"
+    else
+        curl -fL --progress-bar "$url" -o "$out"
+        return $?
     fi
 }
 
@@ -113,7 +168,10 @@ fetch_source() {
 
         local fname=$(basename "${target_url%%\?*}")
         [ -z "$fname" ] && fname="download.bin"
-        curl -fL --progress-bar "$target_url" -o "$fname" || return 1
+        download_with_bar "$target_url" "$fname" || {
+            echo "[!] Failed to download $fname."
+            return 1
+        }
 
         [ "$target_arch" == "none" ] && return 0
         [ -z "$target_arch" ] && case "$fname" in *.tar.gz|*.tgz) target_arch="tar.gz";; *.tar.xz) target_arch="tar.xz";; *.zip) target_arch="zip";; *.7z) target_arch="7z";; *.rar) target_arch="rar";; esac
@@ -166,8 +224,10 @@ process_one() {
         echo "=== Preview: PCGBUILD ($FILE_ID) ==="
         cat "$PCG_FILE"
         echo "=================================="
-        read -p "Build and install '$FILE_ID' on $PACGIT_OS? [y/N]: " confirm
-        [[ ! "$confirm" =~ ^[yY]([eE][sS])?$ ]] && echo "Skipped '$FILE_ID'." && return 0
+        if [ "$NOCONFIRM" = false ]; then
+            read -p "Build and install '$FILE_ID' on $PACGIT_OS? [y/N]: " confirm
+            [[ ! "$confirm" =~ ^[yY]([eE][sS])?$ ]] && echo "Skipped '$FILE_ID'." && return 0
+        fi
     fi
 
     (
