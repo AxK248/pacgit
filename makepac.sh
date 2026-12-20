@@ -183,13 +183,6 @@ fetch_source() {
             7z)         7z x "$fname" -y >/dev/null && rm -f "$fname" ;;
             rar)        unrar x -o+ "$fname" >/dev/null && rm -f "$fname" ;;
         esac
-    elif [ "$src_type" == "git" ]; then
-        local u_var="url_${PACGIT_OS}"
-        local target_url="${!u_var:-$url}"
-        [ -z "$target_url" ] && echo "ERROR: 'url' is not set" && return 1
-        git clone ${branch:+-b "$branch"} "$target_url" _git_src || return 1
-        mv _git_src/* _git_src/.* . 2>/dev/null || true
-        rmdir _git_src 2>/dev/null || true
     fi
 }
 
