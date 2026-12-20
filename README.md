@@ -51,11 +51,6 @@ pkgver="1.0.0"
 # url="https://example.com"
 # archive="tar.gz"
 
-# 3. git — cloning repository; branch (option)
-# source="git"
-# url="https://github.com/"
-# branch="main"
-
 # --- LINUX ---
 # build_linux() {
 #	gcc main.c -o my-tool
