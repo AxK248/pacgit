@@ -21,7 +21,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	git clone -b windows $URL "$PACGIT_ROOT/repos/windows"
 	chmod +x "$PACGIT_ROOT/repos/windows/pacgit" "$PACGIT_ROOT/repos/windows/gitpac"
 	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\bin" "%LOCALAPPDATA%\\Programs\\pacgit\\repos\\kernel""
-	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\windows" "%USERPROFILE%\\Programs\\pacgit\\repos\\windows""
+	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\windows" "%LOCALAPPDATA%\\Programs\\pacgit\\repos\\windows""
 	cmd.exe //c "%LOCALAPPDATA%\\Programs\\pacgit\\windows\\register-pacgit.bat"
 	cmd.exe //c "mklink /J "%USERPROFILE%\\pacgit" "%LOCALAPPDATA%\\Programs\\pacgit\\repos""
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty

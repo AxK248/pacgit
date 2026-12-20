@@ -19,6 +19,7 @@ elif [[ "$OSTYPE" == "linux"* ]]; then
 	PACGIT_ROOT="$HOME/.local/share/pacgit"
 	rm -rf "$PACGIT_ROOT"
 	rm -f "$HOME/pacgit"
+	rm -f "$HOME/.local/bin/pacgit" "$HOME/.local/bin/gitpac"
 	echo "Removing complete!"
 	exit 0
 fi
