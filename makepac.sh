@@ -34,7 +34,7 @@ set -- "${ARGS[@]}"
 
 STATE_DIR="$PACGIT_REPOS/.pcgbuilded"
 USER_BIN="$HOME/.local/bin"
-gsudo="$PACGIT_REPOS/module-extra/modules/su/dev/gsudo.exe"
+gsudo="$PACGIT_MODULES/gsudo.exe"
 mkdir -p "$STATE_DIR" "$USER_BIN"
 
 pac_install() {
