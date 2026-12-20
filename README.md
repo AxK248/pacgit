@@ -2,10 +2,10 @@
 
 Manage GitHub repositories, release binaries, and custom build recipes on Linux and Windows (Git Bash) using familiar pacman-like flags.
 
-## Support platforms
-* Linux (My test on CachyOS)
-* Android (Termux on Android 11)
-* Windows (Git Bash and MSYS2 on UCRT64 with windows path on Windows 11 Pro)
+## Supported platforms
+* Linux (tested on CachyOS)
+* Android (tested on Termux on Android 11)
+* Windows (tested on Git Bash, MSYS2 UCRT64 with integret windows path on Windows 11 Pro)
 
 ## Install & Remove
 
