@@ -28,27 +28,28 @@ call_canary() {
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
     export PACGIT_OS="windows"
-	if [[ -f "$LOCALAPPDATA/pacgit/settings" ]]; then
-		source "$LOCALAPPDATA/pacgit/settings"
-	fi
 	export PACGIT_ROOT="$LOCALAPPDATA/Programs/pacgit"
 elif [[ "$OSTYPE" == "linux"* ]]; then
     export PACGIT_OS="linux"
-	if [[ -f "$HOME/.local/share/pacgit/settings" ]]; then
-		source "$HOME/.local/share/pacgit/settings"
-	fi
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
 else
     export PACGIT_OS="unknown"
-    if [[ -f "$HOME/.local/share/pacgit/settings" ]]; then
-		source "$HOME/.local/share/pacgit/settings"
-	fi
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
 fi
 export PACGIT_BIN="$PACGIT_ROOT/bin"
 export PACGIT_MODULE="$PACGIT_ROOT/modules"
 export PACGIT_REPOS="$PACGIT_ROOT/repos"
 export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
+
+if [[ -d "$PACGIT_ROOT/settings" ]]; then
+    for cfg in "$PACGIT_ROOT/settings"/*.set; do
+        [[ -f "$cfg" ]] && source "$cfg"
+    done
+fi
+
+if [[ -f "$PACGIT_ROOT/setting" ]]; then
+    source "$PACGIT_ROOT/setting"
+fi
 
 mkdir -p "$PACGIT_REPOS"
 mkdir -p "$PACGIT_MODULE_HELP"
