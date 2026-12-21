@@ -22,6 +22,12 @@ if [ "${AUTHOR,,}/${REPO,,}/${BRANCH,,}" == "axk248/pacgit/module-extra" ]; then
         exit 0
 fi
 
+if [ "${AUTHOR,,}/${REPO,,}/${BRANCH,,}" == "axk248/pacgit/pcghub" ]; then
+		echo ":: Cloning $AUTHOR/$REPO (branch: $BRANCH)..."
+		git clone -b pcghub https://github.com/AxK248/pacgit "$PACGIT_REPOS/pcghub"
+		exit 0
+fi
+
 if [ -z "$AUTHOR" ] || [ -z "$REPO" ]; then
         echo "Usage: pacgit -S <author> <repo> [branch]"
         exit 1
