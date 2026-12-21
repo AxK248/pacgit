@@ -1,5 +1,6 @@
 pkgname="fast-path"
 pkgver="2.3"
+pkgdesc="This package is CLI utility for add and rm paths in PATH for shell (bash zsh fish) and Windows register"
 
 source="url"
 url="https://github.com/AxK248/fast-path/archive/refs/heads/main.zip"
@@ -7,11 +8,11 @@ archive="zip"
 
 # --- LINUX ---
 package_linux() {
-    pac_install "./fast-path-main/shell-path" "$HOME/.local/bin/fast-path"
+    pac_install "./fast-path-main/shell-path" "$HOME/.local/bin/shell-path"
 }
 
 remove_linux() {
-    pac_remove "$HOME/.local/bin/fast-path"
+    pac_remove "$HOME/.local/bin/shell-path"
 }
 
 # --- WINDOWS ---
