@@ -40,17 +40,25 @@ pac_link() {
     local abs; abs=$(readlink -f "$1" 2>/dev/null || echo "$1")
     local name="${2:-$(basename "$1")}"
     if [ "$PACGIT_OS" == "linux" ]; then
-        ln -sf "$abs" "$USER_BIN/$name" && echo ":: Linked '$name' -> $abs"
-    elif [ "$PACGIT_OS" == "windows" ]; then
+		if [ -d "$abs" ]; then
+			shell-path add "$abs"
+		else
+			ln -sf "$abs" "$USER_BIN/$name" && echo ":: Linked '$name' -> $abs"
+		fi
+	elif [ "$PACGIT_OS" == "windows" ]; then
         reg-path add "$abs"
-    fi
+	fi
 }
 
 pac_unlink() {
     local abs; abs=$(readlink -f "$1" 2>/dev/null || echo "$1")
     local name="${2:-$(basename "$1")}"
     if [ "$PACGIT_OS" == "linux" ]; then
-        rm -f "$USER_BIN/$name" && echo ":: Unlinked '$name' from $USER_BIN"
+		if [ -d "$ads" ]; then
+			shell-path rm "$abs"
+		else
+			rm -f "$USER_BIN/$name" && echo ":: Unlinked '$name' from $USER_BIN"
+		fi
     elif [ "$PACGIT_OS" == "windows" ]; then
         reg-path rm "$abs"
     fi
@@ -112,25 +120,54 @@ locate_pcgbuild() {
             [ -f "$f" ] && echo "$f" && return 0
         done
     done
-    [[ "$t" == */* ]] && find "$PACGIT_REPOS" -maxdepth 5 \( -ipath "*/pcgbuild/$t.pcgbuild" -o -ipath "*/pcgbuild/$t" \) -type f 2>/dev/null | head -n1 | grep . && return 0
-    find "$PACGIT_REPOS" -maxdepth 5 \( -ipath "*/pcgbuild/*/$s.pcgbuild" -o -ipath "*/pcgbuild/$s.pcgbuild" -o -ipath "*/pcgbuild/$s" -o -ipath "*/pcgbuild/$s/pcgbuild" \) -type f 2>/dev/null | head -n1
+    [[ "$t" == */* ]] && { find "$PACGIT_REPOS" -maxdepth 8 \( -ipath "*/pcgbuild/$t.pcgbuild" -o -ipath "*/pcgbuild/$t" -o -ipath "*/pcgbuild/$t/pcgbuild" \) -type f 2>/dev/null | sort -u; return; }
+    find "$PACGIT_REPOS" -maxdepth 8 \( -ipath "*/pcgbuild/*/$s.pcgbuild" -o -ipath "*/pcgbuild/$s.pcgbuild" -o -ipath "*/pcgbuild/$s" -o -ipath "*/pcgbuild/*/$s/pcgbuild" \) -type f 2>/dev/null | sort -u
 }
+
+
 
 export -f pac_install pac_remove pac_link pac_unlink
 
 process_one() {
-    local FILE_ID="${1%.pcgbuild}"
-    local SAFE_ID="${FILE_ID//\//__}"
-    local PCG_FILE
+    local FILE_ID="${1%.pcgbuild}" SAFE_ID="${1%.pcgbuild}"; SAFE_ID="${SAFE_ID//\//__}"
+    local PCG_FILE MATCHES=() DISP=() CHOICE
 
     if [ "$ACTION" == "remove" ]; then
         PCG_FILE="$STATE_DIR/$SAFE_ID.PCGBUILD"
-        [ ! -f "$PCG_FILE" ] && PCG_FILE="$STATE_DIR/${FILE_ID##*/}.PCGBUILD"
+        if [ ! -f "$PCG_FILE" ]; then
+            mapfile -t MATCHES < <(find "$STATE_DIR" -maxdepth 1 \( -name "*__${FILE_ID##*/}.PCGBUILD" -o -name "${FILE_ID##*/}.PCGBUILD" \) 2>/dev/null | sort -u)
+            if [ ${#MATCHES[@]} -eq 1 ]; then PCG_FILE="${MATCHES[0]}"
+            elif [ ${#MATCHES[@]} -gt 1 ]; then
+                echo "Multiple installed packages match '$FILE_ID':"
+                for i in "${!MATCHES[@]}"; do
+                    local c="${MATCHES[$i]##*/}"; c="${c%.PCGBUILD}"; echo "  [$((i+1))] ${c//__/\/}"
+                done
+                [ "$NOCONFIRM" = true ] && echo "ERROR: Ambiguous package name." && return 1
+                read -p "Select [1-${#MATCHES[@]}] (or 'q'): " CHOICE
+                [[ ! "$CHOICE" =~ ^[0-9]+$ ]] || [ "$CHOICE" -lt 1 ] || [ "$CHOICE" -gt ${#MATCHES[@]} ] && echo "Canceled." && return 0
+                PCG_FILE="${MATCHES[$((CHOICE-1))]}"
+            fi
+        fi
     else
-        PCG_FILE=$(locate_pcgbuild "$FILE_ID")
+        mapfile -t MATCHES < <(locate_pcgbuild "$FILE_ID")
+        if [ ${#MATCHES[@]} -eq 1 ]; then PCG_FILE="${MATCHES[0]}"
+        elif [ ${#MATCHES[@]} -gt 1 ]; then
+            echo "Multiple PCGBUILD recipes found for '$FILE_ID':"
+            for i in "${!MATCHES[@]}"; do
+                local d="${MATCHES[$i]}"
+                [[ "$d" =~ /[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]/(.+)$ ]] && d="${BASH_REMATCH[1]}" || d=$(basename "$d")
+                d=$(echo "$d" | sed -E 's/\.[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]$//; s/\/[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]$//')
+                DISP+=("$d"); echo "  [$((i+1))] $d"
+            done
+            [ "$NOCONFIRM" = true ] && echo "ERROR: Ambiguous package name." && return 1
+            read -p "Select [1-${#MATCHES[@]}] (or 'q'): " CHOICE
+            [[ ! "$CHOICE" =~ ^[0-9]+$ ]] || [ "$CHOICE" -lt 1 ] || [ "$CHOICE" -gt ${#MATCHES[@]} ] && echo "Canceled." && return 0
+            PCG_FILE="${MATCHES[$((CHOICE-1))]}"; FILE_ID="${DISP[$((CHOICE-1))]}"; SAFE_ID="${FILE_ID//\//__}"
+        fi
     fi
 
     [ ! -f "$PCG_FILE" ] && echo "ERROR: PCGBUILD not found for '$1'" && return 1
+
     local ORIGIN_DIR=$(dirname "$PCG_FILE")
     [[ "$(basename "$ORIGIN_DIR")" =~ ^[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]$ ]] && ORIGIN_DIR=$(dirname "$ORIGIN_DIR")
 
