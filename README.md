@@ -26,7 +26,7 @@ During setup, PacGit automatically installs [fast-path](https://github.com/AxK24
 
 * **Sync & Clone:** `pacgit -S <user>/<repo>[@branch]` — clone a repository into local storage.
 * **Binary Releases:** `pacgit -Sb <user>/<repo>` — fetch and unpack the latest release asset.
-* **Build & Link** (`makepac`):** `pacgit -m <pkg>` or `pacgit -Sm <user>/<repo>` — build from a `PCGBUILD` recipe (`-lm` builds from the current folder; add `--noconfirm` to skip prompts).
+* **Build & Link (`makepac`):** `pacgit -m <pkg>` or `pacgit -Sm <user>/<repo>` — build from a `PCGBUILD` recipe (`-lm` builds from the current folder; add `--noconfirm` to skip prompts).
 * **Updates:** `pacgit -Syu` updates all repos, release binaries, and changed `PCGBUILD` hashes; `pacgit -Su <pkg>` updates specific items.
 * **Queries:** `pacgit -Q` lists all installed items (`-Qq` for names only, `-Qm` for built packages).
 * **Removal:** `pacgit -R <repo>` deletes a repo, `pacgit -Rm <pkg>` runs its uninstall steps, and `pacgit -Rms <pkg>` removes both.
