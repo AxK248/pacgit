@@ -2,19 +2,19 @@
 
 where bash >nul 2>&1
 if %errorlevel% equ 0 (
-	bash "%~dp0pacgit" %*
+	bash "pacgit" %*
 	goto end
 )
 
 where sh >nul 2>&1
 if %errorlevel% equ 0 (
-	sh "%~dp0pacgit" %*
+	sh "0pacgit" %*
 	goto end
 )
 
 where msys2_shell.cmd >nul 2>&1
 if %errorlevel% equ 0 (
-	msys2_shell.cmd -defterm -here -no-start --full-path -ucrt64 "%~dp0pacgit" %*
+	msys2_shell.cmd -defterm -here -no-start --full-path -ucrt64 "pacgit" %*
 	goto end
 )
 
