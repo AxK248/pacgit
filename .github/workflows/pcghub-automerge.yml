@@ -1,0 +1,86 @@
+name: PacHub Auto-Merge
+
+on:
+  pull_request_target:
+    branches:
+      - pcghub
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  verify-and-merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify PR paths and .pcgbuild extension
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          FILES_JSON=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate)
+          COUNT=$(echo "$FILES_JSON" | jq 'length')
+
+          if [ "$COUNT" -eq 0 ]; then
+            echo "PR empty."
+            echo "valid=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          ALLOWED_PREFIX="pcgbuild/${PR_AUTHOR}/"
+          VALID=true
+
+          while IFS= read -r filename; do
+            if [[ "$filename" != "$ALLOWED_PREFIX"* ]]; then
+              echo "Denied path: $filename (you can change only $ALLOWED_PREFIX*)"
+              VALID=false
+              break
+            fi
+
+            REL_PATH="${filename#$ALLOWED_PREFIX}"
+            if [[ "$REL_PATH" == */* ]]; then
+              echo "Subfolders denied: $filename"
+              VALID=false
+              break
+            fi
+
+            if [[ "$filename" != *.pcgbuild ]]; then
+              echo "Denied format: $filename (allowed only *.pcgbuild)"
+              VALID=false
+              break
+            fi
+          done < <(echo "$FILES_JSON" | jq -r '.[].filename')
+
+          if [ "$VALID" = true ]; then
+            TREE_JSON=$(gh api "repos/${HEAD_REPO}/git/trees/${HEAD_SHA}?recursive=1")
+            SYMLINKS=$(echo "$TREE_JSON" | jq -r '.tree[] | select(.mode == "120000") | .path')
+            if [ -n "$SYMLINKS" ]; then
+              echo "Founded symlinks: $SYMLINKS"
+              VALID=false
+            fi
+          fi
+
+          echo "valid=$VALID" >> $GITHUB_OUTPUT
+
+      - name: Approve and Auto-Merge
+        if: steps.check.outputs.valid == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr review "$PR_NUMBER" --approve --body "Auto-Merge: changed only .pcgbuild files in pcgbuild/${{ github.event.pull_request.user.login }}/"
+          gh pr merge "$PR_NUMBER" --squash || gh pr merge "$PR_NUMBER" --auto --squash
+
+      - name: Comment on invalid PR
+        if: steps.check.outputs.valid == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR_NUMBER" --body "PR rejected by auto-merge. Allowed change or add only files with format \`pcgbuild/${{ github.event.pull_request.user.login }}/<name>.pcgbuild\` without subfolders and symlinks."
