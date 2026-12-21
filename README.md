@@ -9,8 +9,14 @@ Manage GitHub repositories, release binaries, and custom build recipes on Linux 
 
 ## Install & Remove
 
-* **Install:** `bash <(curl -fsSL "https://raw.githubusercontent.com/AxK248/pacgit/refs/heads/main/install.sh")`
-* **Uninstall:** `bash <(curl -fsSL "https://raw.githubusercontent.com/AxK248/pacgit/refs/heads/main/uninstall.sh")`
+* **Install:** 
+```bash
+bash <(curl -fsSL "https://raw.githubusercontent.com/AxK248/pacgit/refs/heads/main/install")
+```
+* **Uninstall:**
+```bash
+bash <(curl -fsSL "https://raw.githubusercontent.com/AxK248/pacgit/refs/heads/main/remove")
+```
 
 During setup, PacGit automatically installs [fast-path](https://github.com/AxK248/fast-path) to configure your `PATH` across Bash, Zsh, Fish, and Windows Registry.
 
@@ -20,7 +26,7 @@ During setup, PacGit automatically installs [fast-path](https://github.com/AxK24
 
 * **Sync & Clone:** `pacgit -S <user>/<repo>[@branch]` — clone a repository into local storage.
 * **Binary Releases:** `pacgit -Sb <user>/<repo>` — fetch and unpack the latest release asset.
-* **Build & Link (`makepac`):** `pacgit -m <pkg>` or `pacgit -Sm <user>/<repo>` — build from a `PCGBUILD` recipe (`-lm` builds from the current folder; add `--noconfirm` to skip prompts).
+* **Build & Link** (`makepac`):** `pacgit -m <pkg>` or `pacgit -Sm <user>/<repo>` — build from a `PCGBUILD` recipe (`-lm` builds from the current folder; add `--noconfirm` to skip prompts).
 * **Updates:** `pacgit -Syu` updates all repos, release binaries, and changed `PCGBUILD` hashes; `pacgit -Su <pkg>` updates specific items.
 * **Queries:** `pacgit -Q` lists all installed items (`-Qq` for names only, `-Qm` for built packages).
 * **Removal:** `pacgit -R <repo>` deletes a repo, `pacgit -Rm <pkg>` runs its uninstall steps, and `pacgit -Rms <pkg>` removes both.
@@ -91,3 +97,14 @@ remove_windows() { # folder support
 ## Extensions & Kernels
 
 Drop custom `.sh` scripts into `modules/` to run them via `pacgit <name>`, or install `module-extra` during setup for kernel switching (`pacgit su`), module management, and help docs.
+
+
+## More interesting here:
+
+ • [module-extra](https://github.com/AxK248/pacgit/tree/module-extra)
+ • [fast-path](https://github.com/AxK248/fast-path)
+ • [PCGHUB](https://github.com/AxK248/pacgit/tree/pcghub)
+
+## My social
+ • [Telegram](https://t.me/ag248ag)
+ • [Twitch](https://twitch.tv/ag248ag)
