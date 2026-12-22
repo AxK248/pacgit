@@ -9,7 +9,9 @@ fi
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
 	echo "Removing pacgit on Windows (Git Bash)"
 	PACGIT_ROOT="$LOCALAPPDATA/Programs/pacgit"
+	echo "Remove path."
 	reg-path rm "$PACGIT_ROOT/windows;$LOCALAPPDATA/Programs/fast-path"
+	echo "Removing all PACGIT files"
 	rm -rf "$PACGIT_ROOT"
 	rm -f "$USERPROFILE/pacgit"
 	echo "Complete removing"
@@ -17,6 +19,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 elif [[ "$OSTYPE" == "linux"* ]]; then
 	echo "Removing pacgit on Linux"
 	PACGIT_ROOT="$HOME/.local/share/pacgit"
+	"Removing all PACGIT files."
 	rm -rf "$PACGIT_ROOT"
 	rm -f "$HOME/pacgit"
 	rm -f "$HOME/.local/bin/pacgit" "$HOME/.local/bin/gitpac"
