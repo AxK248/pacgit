@@ -50,8 +50,8 @@ jobs:
               break
             fi
 
-            if [[ "$filename" != *.pcgbuild ]]; then
-              echo "Denied format: $filename (allowed only *.pcgbuild)"
+            if [[ "$filename" != *.pcgbuild && "$filename" != *.PCGBUILD ]]; then
+              echo "Denied format: $filename (allowed only *.pcgbuild and *.PCGBUILD)"
               VALID=false
               break
             fi
