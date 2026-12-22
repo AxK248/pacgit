@@ -26,7 +26,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	git clone -b windows $URL "$PACGIT_ROOT/repos/windows"
 	git clone -b pcghub $URL "$PACGIT_ROOT/repos/pcghub"
 	echo "Set a junction to userprofile and path configuration."
-	bash "$PACGIT_ROOT/repos/kernel/pacgit" -m --noconfirm fast-path
+	bash "$PACGIT_ROOT/repos/kernel/pacgit" -m --noconfirm AxK248/fast-path
 	chmod +x "$PACGIT_ROOT/repos/windows/pacgit" "$PACGIT_ROOT/repos/windows/gitpac"
 	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\bin" "%LOCALAPPDATA%\\Programs\\pacgit\\repos\\kernel""
 	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\windows" "%LOCALAPPDATA%\\Programs\\pacgit\\repos\\windows""
@@ -72,7 +72,7 @@ then
 	ln -sfn "$PACGIT_ROOT/bin/pacgit" "$LOCAL_BIN/pacgit"
 	ln -sfn "$PACGIT_ROOT/repos/kernel/pacgit" "$LOCAL_BIN/gitpac"
 	ln -sfn "$PACGIT_ROOT/repos" "$HOME/pacgit"
-	"$PACGIT_ROOT/bin/pacgit" -m --noconfirm fast-path >/dev/null 2>&1
+	"$PACGIT_ROOT/bin/pacgit" -m --noconfirm AxK248/fast-path >/dev/null 2>&1
 	"$HOME/.local/bin/shell-path" add "$HOME/.local/bin"
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in
