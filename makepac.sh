@@ -17,7 +17,7 @@ set -- "${ARGS[@]}"
 
 STATE_DIR="$PACGIT_REPOS/.pcgbuilded"
 USER_BIN="$HOME/.local/bin"
-SUDO_CMD="sudo"; [ "$PACGIT_OS" == "windows" ] && SUDO_CMD="${PACGIT_MODULES:-$PACGIT_MODULE}/gsudo.exe"
+SUDO_CMD="sudo"; [ "$PACGIT_OS" == "windows" ] && SUDO_CMD="$PACGIT_ROOT/windows/gsudo.exe"
 mkdir -p "$STATE_DIR" "$USER_BIN"
 
 pac_install() {
