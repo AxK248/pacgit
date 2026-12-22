@@ -71,7 +71,7 @@ update_bin() {
 
 	echo "-> Checking \"$repo\"..."
 	local response
-	response=$(curl -sL -H "Accept: application/vnd.github+json" "https://github.com/repos/$slug/releases/latest")
+	response=$(curl -sL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$slug/releases/latest")
 	local assets
 	assets=$(echo "$response" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4 | xargs -n1 basename 2>/dev/null)
 
