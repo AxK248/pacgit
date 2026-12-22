@@ -26,7 +26,7 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	git clone -b windows $URL "$PACGIT_ROOT/repos/windows"
 	git clone -b pcghub $URL "$PACGIT_ROOT/repos/pcghub"
 	echo "Set a junction to userprofile and path configuration."
-	bash "$PACGIT_ROOT/repos/kernel/pacgit" -m --noconfirm fast-path >/dev/null
+	bash "$PACGIT_ROOT/repos/kernel/pacgit" -m --noconfirm fast-path
 	chmod +x "$PACGIT_ROOT/repos/windows/pacgit" "$PACGIT_ROOT/repos/windows/gitpac"
 	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\bin" "%LOCALAPPDATA%\\Programs\\pacgit\\repos\\kernel""
 	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\windows" "%LOCALAPPDATA%\\Programs\\pacgit\\repos\\windows""
