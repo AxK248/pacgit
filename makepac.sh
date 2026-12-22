@@ -20,50 +20,73 @@ USER_BIN="$HOME/.local/bin"
 SUDO_CMD="sudo"; [ "$PACGIT_OS" == "windows" ] && SUDO_CMD="$PACGIT_ROOT/windows/gsudo.exe"
 mkdir -p "$STATE_DIR" "$USER_BIN"
 
+can_write() {
+    local d="$1"
+    while [ ! -e "$d" ] && [ "$d" != "/" ] && [ "$d" != "." ]; do d=$(dirname "$d"); done
+    if [ "$PACGIT_OS" == "windows" ]; then
+        local probe="$d/.pacgit_write_test_$$"
+        touch "$probe" 2>/dev/null && { rm -f "$probe"; return 0; } || return 1
+    else
+        [ -w "$d" ]
+    fi
+}
+
+run_elevated() {
+    echo ":: Root privileges required"
+    if [ "$PACGIT_OS" == "windows" ]; then
+        "$SUDO_CMD" bash -c "$(printf '%q ' "$@")"
+    else
+        "$SUDO_CMD" "$@"
+    fi
+}
+
 pac_install() {
     local src="$1" dst="$2" dir; dir=$(dirname "$dst")
-    local run=""; [ ! -w "$dir" ] && { [ -e "$dir" ] || [ ! -w "$(dirname "$dir")" ]; } && run="$SUDO_CMD"
-    [ -n "$run" ] && echo ":: Root privileges required for $dir"
-    $run mkdir -p "$dir" && $run cp -rf "$src" "$dst"
-    [[ "$PACGIT_OS" == "linux" && -f "$dst" ]] && $run chmod +x "$dst"
+    if can_write "$dir"; then
+        mkdir -p "$dir" && cp -rf "$src" "$dst" || return 1
+        if [[ "$PACGIT_OS" == "linux" && -f "$dst" ]]; then chmod +x "$dst"; fi
+    else
+        run_elevated mkdir -p "$dir" && run_elevated cp -rf "$src" "$dst" || return 1
+        if [[ "$PACGIT_OS" == "linux" && -f "$dst" ]]; then run_elevated chmod +x "$dst"; fi
+    fi
 }
 
 pac_remove() {
     [ ! -e "$1" ] && return 0
-    local run=""; [ ! -w "$(dirname "$1")" ] && run="$SUDO_CMD"
-    [ -n "$run" ] && echo ":: Root privileges required to remove $1"
-    $run rm -rf "$1"
+    if can_write "$(dirname "$1")"; then
+        rm -rf "$1"
+    else
+        run_elevated rm -rf "$1"
+    fi
 }
-
 
 pac_link() {
     local abs; abs=$(readlink -f "$1" 2>/dev/null || echo "$1")
     local name="${2:-$(basename "$1")}"
     if [ "$PACGIT_OS" == "linux" ]; then
-		if [ -d "$abs" ]; then
-			shell-path add "$abs"
-		else
-			ln -sf "$abs" "$USER_BIN/$name" && echo ":: Linked '$name' -> $abs"
-		fi
-	elif [ "$PACGIT_OS" == "windows" ]; then
+        if [ -d "$abs" ]; then
+            shell-path add "$abs"
+        else
+            ln -sf "$abs" "$USER_BIN/$name" && echo ":: Linked '$name' -> $abs"
+        fi
+    elif [ "$PACGIT_OS" == "windows" ]; then
         reg-path add "$abs"
-	fi
+    fi
 }
 
 pac_unlink() {
     local abs; abs=$(readlink -f "$1" 2>/dev/null || echo "$1")
     local name="${2:-$(basename "$1")}"
     if [ "$PACGIT_OS" == "linux" ]; then
-		if [ -d "$ads" ]; then
-			shell-path rm "$abs"
-		else
-			rm -f "$USER_BIN/$name" && echo ":: Unlinked '$name' from $USER_BIN"
-		fi
+        if [ -d "$abs" ]; then
+            shell-path rm "$abs"
+        else
+            rm -f "$USER_BIN/$name" && echo ":: Unlinked '$name' from $USER_BIN"
+        fi
     elif [ "$PACGIT_OS" == "windows" ]; then
         reg-path rm "$abs"
     fi
 }
-
 
 download_with_bar() {
     echo "[::] Downloading $2..."
@@ -103,7 +126,15 @@ fetch_source() {
             tar.gz|tgz) tar -xzf "$fn" && rm -f "$fn" ;;
             tar.xz)     tar -xJf "$fn" && rm -f "$fn" ;;
             tar.bz2)    tar -xjf "$fn" && rm -f "$fn" ;;
-            zip)        unzip -q "$fn" && rm -f "$fn" ;;
+            zip)
+                if command -v unzip >/dev/null 2>&1; then
+                    unzip -q "$fn" && rm -f "$fn"
+                elif [ "$PACGIT_OS" == "windows" ]; then
+                    powershell.exe -NoProfile -Command "Expand-Archive -Path '$fn' -DestinationPath '.' -Force" && rm -f "$fn"
+                else
+                    echo "ERROR: unzip not found" && return 1
+                fi
+                ;;
             7z)         7z x "$fn" -y >/dev/null && rm -f "$fn" ;;
             rar)        unrar x -o+ "$fn" >/dev/null && rm -f "$fn" ;;
         esac
@@ -124,7 +155,15 @@ locate_pcgbuild() {
     find "$PACGIT_REPOS" -maxdepth 8 \( -ipath "*/pcgbuild/*/$s.pcgbuild" -o -ipath "*/pcgbuild/$s.pcgbuild" -o -ipath "*/pcgbuild/$s" -o -ipath "*/pcgbuild/*/$s/pcgbuild" \) -type f 2>/dev/null | sort -u
 }
 
-
+normalize_id() {
+    local d="$1"
+    if [[ "$d" =~ /[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]/(.+)$ ]]; then
+        d="${BASH_REMATCH[1]}"
+    else
+        d=$(basename "$d")
+    fi
+    echo "$d" | sed -E 's/\.[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]$//; s/\/[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]$//'
+}
 
 export -f pac_install pac_remove pac_link pac_unlink
 
@@ -136,7 +175,8 @@ process_one() {
         PCG_FILE="$STATE_DIR/$SAFE_ID.PCGBUILD"
         if [ ! -f "$PCG_FILE" ]; then
             mapfile -t MATCHES < <(find "$STATE_DIR" -maxdepth 1 \( -name "*__${FILE_ID##*/}.PCGBUILD" -o -name "${FILE_ID##*/}.PCGBUILD" \) 2>/dev/null | sort -u)
-            if [ ${#MATCHES[@]} -eq 1 ]; then PCG_FILE="${MATCHES[0]}"
+            if [ ${#MATCHES[@]} -eq 1 ]; then
+                PCG_FILE="${MATCHES[0]}"
             elif [ ${#MATCHES[@]} -gt 1 ]; then
                 echo "Multiple installed packages match '$FILE_ID':"
                 for i in "${!MATCHES[@]}"; do
@@ -150,19 +190,22 @@ process_one() {
         fi
     else
         mapfile -t MATCHES < <(locate_pcgbuild "$FILE_ID")
-        if [ ${#MATCHES[@]} -eq 1 ]; then PCG_FILE="${MATCHES[0]}"
+        if [ ${#MATCHES[@]} -eq 1 ]; then
+            PCG_FILE="${MATCHES[0]}"
+            [ "$MODE" != "local" ] && FILE_ID=$(normalize_id "$PCG_FILE")
+            SAFE_ID="${FILE_ID//\//__}"
         elif [ ${#MATCHES[@]} -gt 1 ]; then
             echo "Multiple PCGBUILD recipes found for '$FILE_ID':"
             for i in "${!MATCHES[@]}"; do
-                local d="${MATCHES[$i]}"
-                [[ "$d" =~ /[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]/(.+)$ ]] && d="${BASH_REMATCH[1]}" || d=$(basename "$d")
-                d=$(echo "$d" | sed -E 's/\.[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]$//; s/\/[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]$//')
+                local d; d=$(normalize_id "${MATCHES[$i]}")
                 DISP+=("$d"); echo "  [$((i+1))] $d"
             done
             [ "$NOCONFIRM" = true ] && echo "ERROR: Ambiguous package name." && return 1
             read -p "Select [1-${#MATCHES[@]}] (or 'q'): " CHOICE
             [[ ! "$CHOICE" =~ ^[0-9]+$ ]] || [ "$CHOICE" -lt 1 ] || [ "$CHOICE" -gt ${#MATCHES[@]} ] && echo "Canceled." && return 0
-            PCG_FILE="${MATCHES[$((CHOICE-1))]}"; FILE_ID="${DISP[$((CHOICE-1))]}"; SAFE_ID="${FILE_ID//\//__}"
+            PCG_FILE="${MATCHES[$((CHOICE-1))]}"
+            FILE_ID="${DISP[$((CHOICE-1))]}"
+            SAFE_ID="${FILE_ID//\//__}"
         fi
     fi
 
@@ -190,39 +233,51 @@ process_one() {
         if [ "$ACTION" == "install" ]; then
             for dep in "${depends[@]}"; do
                 local D_SAFE="${dep%.pcgbuild}"; D_SAFE="${D_SAFE//\//__}"
-                [ ! -f "$STATE_DIR/$D_SAFE.sha256" ] && { MODE="make" process_one "$dep" || exit 1; }
-            done
-            cd "$WORK_DIR" || exit 1
-            fetch_source "$ORIGIN_DIR" || exit 1
-            declare -f "prepare" >/dev/null && { echo ":: [$NAME] prepare()..."; prepare || exit 1; }
-            declare -f "build_${PACGIT_OS}" >/dev/null && { echo ":: [$NAME] build_${PACGIT_OS}()..."; "build_${PACGIT_OS}" || exit 1; }
-            declare -f "package_${PACGIT_OS}" >/dev/null || { echo "ERROR: package_${PACGIT_OS}() missing"; exit 1; }
-            echo ":: [$NAME] package_${PACGIT_OS}()..." && "package_${PACGIT_OS}" || exit 1
-
-            cp -f "$PCG_FILE" "$STATE_DIR/$SAFE_ID.PCGBUILD"
-            sha256sum "$PCG_FILE" | awk '{print $1}' > "$STATE_DIR/$SAFE_ID.sha256"
-            echo ":: Installed '$NAME'!"
-        else
-            cd "$STATE_DIR" || exit 1
-            declare -f "remove_${PACGIT_OS}" >/dev/null || { echo "WARNING: remove_${PACGIT_OS}() missing"; exit 1; }
-            echo ":: [$NAME] remove_${PACGIT_OS}()..." && "remove_${PACGIT_OS}" || exit 1
-            rm -f "$PCG_FILE" "${PCG_FILE%.PCGBUILD}.sha256"
-            echo ":: Removed '$NAME'."
-        fi
-    )
+                if [ ! -f "$STATE_DIR/$D_SAFE.sha256" ] && ! compgen -G "$STATE_DIR/*__${D_SAFE##*/}.sha256" >/dev/null; then
+					MODE="make" process_one "$dep" || exit 1
+				fi
+			done
+			cd "$WORK_DIR" || exit 1
+			fetch_source "$ORIGIN_DIR" || exit 1
+			declare -f "prepare" >/dev/null && { echo ":: [$NAME] prepare()..."; prepare || exit 1; }
+			local OLD_PCG="$STATE_DIR/$SAFE_ID.PCGBUILD"
+						if [ -f "$OLD_PCG" ]; then
+							echo ":: [$NAME] Removing previous version..."
+								(
+									cd "$STATE_DIR" || exit 1
+									. "$OLD_PCG"
+									if declare -f "remove_${PACGIT_OS}" >/dev/null; then
+										"remove_${PACGIT_OS}"
+									fi
+								)
+						fi
+			declare -f "build_${PACGIT_OS}" >/dev/null && { echo ":: [$NAME] build_${PACGIT_OS}()..."; "build_${PACGIT_OS}" || exit 1; }
+			declare -f "package_${PACGIT_OS}" >/dev/null || { echo "ERROR: package_${PACGIT_OS}() missing"; exit 1; }
+			echo ":: [$NAME] package_${PACGIT_OS}()..."
+			"package_${PACGIT_OS}" || exit 1
+			STATE_DIR="${STATE_DIR//\\//}"
+			PCG_FILE=$(readlink -f "$PCG_FILE" 2>/dev/null || echo "$PCG_FILE")
+			local REPO_ROOT=$(readlink -f "$PACGIT_REPOS" 2>/dev/null || echo "${PACGIT_REPOS//\\//}")
+			rm -f "$STATE_DIR/$SAFE_ID.PCGBUILD" "$STATE_DIR/$SAFE_ID.sha256" "$STATE_DIR/$SAFE_ID.pcgpath"
+			cp -f "$PCG_FILE" "$STATE_DIR/$SAFE_ID.PCGBUILD" || { echo "ERROR: cp failed"; exit 1; }
+			sha256sum "$PCG_FILE" | awk '{print $1}' > "$STATE_DIR/$SAFE_ID.sha256"
+			echo "${PCG_FILE#"$REPO_ROOT/"}" > "$STATE_DIR/$SAFE_ID.pcgpath"
+			echo ":: Installed '$NAME'!"
+		else
+			cd "$STATE_DIR" || exit 1
+			declare -f "remove_${PACGIT_OS}" >/dev/null || { echo "WARNING: remove_${PACGIT_OS}() missing"; exit 1; }
+			echo ":: [$NAME] remove_${PACGIT_OS}()..." && "remove_${PACGIT_OS}" || exit 1
+			rm -f "$PCG_FILE" "${PCG_FILE%.PCGBUILD}.sha256" "${PCG_FILE%.PCGBUILD}.pcgpath"
+			echo ":: Removed '$NAME'."
+		fi
+	)
 }
-
 TARGETS=()
 if [ "$MODE" == "local" ]; then
-    [ $# -eq 0 ] && TARGETS=("$(basename "$PWD")") || TARGETS=("$@")
+	[ $# -eq 0 ] && TARGETS=("$(basename "$PWD")") || TARGETS=("$@")
 elif [ "$MODE" == "sync" ]; then
-    if [[ "$1" == */* ]]; then
-        for arg in "$@"; do TARGETS+=("${arg%%@*}"); done
-    else
-        [ -n "$2" ] && TARGETS+=("$2")
-    fi
+	for arg in "$@"; do TARGETS+=("${arg%%@*}"); done
 else
-    TARGETS=("$@")
+	TARGETS=("$@")
 fi
-
 for repo in "${TARGETS[@]}"; do process_one "$repo"; done

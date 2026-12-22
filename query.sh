@@ -22,7 +22,7 @@ if [ "$ONLY_MADE" = true ]; then
 	echo
 	for pcg in "$STATE_DIR"/*.PCGBUILD; do
 		[ -f "$pcg" ] || continue
-		NAME=$(basename "$pcg" .PCGBUILD)
+		NAME=$(basename "$pcg" .PCGBUILD); NAME="${NAME//__/\/}"
 
 		if [ "$QUIET" = true ]; then
 			echo "$NAME"
