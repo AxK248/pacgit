@@ -14,9 +14,13 @@ fi
 
 case "${CMD,,}" in
 	kernel)
-		if [[ -f "$PACGIT_ROOT/.su" && -f "$PACGIT_ROOT/.sudo" && -f "$PACGIT_ROOT/.canary" ]] || [[ -f "$PACGIT_ROOT/.su" && -f "$PACGIT_ROOT/.sudo" ]] || [[ -f "$PACGIT_ROOT/.su" && -f "$PACGIT_ROOT/.canary" ]] || [[ -f "$PACGIT_ROOT/.sudo" && -f "$PACGIT_ROOT/.canary" ]]; then
+		count=0
+		for f in .su .sudo .canary; do
+			[[ -f "$PACGIT_ROOT/$f" ]] && ((count++))
+		done
+		if (( count > 1 )); then
 			echo "ERROR: in $PACGIT_ROOT too many markers of kernels!"
-			exit 1
+		exit 1
 		elif [[ -f "$PACGIT_ROOT/.su" ]]; then
 			export PACGIT_KERNEL="Developer"
 		elif [[ -f "$PACGIT_ROOT/.canary" ]]; then
@@ -29,14 +33,13 @@ case "${CMD,,}" in
 		echo "$PACGIT_KERNEL"
 		;;
 	system)
-		get_uname=farch
 		echo "$PACGIT_OS $(get_arch)"
 		;;
 	ostype)
 		echo "$OSTYPE"
 		;;
 	*)
-		echo "Usage: pacgit su info <system|kernel>"
+		echo "Usage: pacgit su info <system|kernel|ostype>"
 		echo
 		echo "kernel=$(gitpac su info kernel)"
 		echo "system=$(gitpac su info system)"
