@@ -1,38 +1,39 @@
 #!/usr/bin/env bash
 
 check_pcgbuild() {
-	local pkg="$1"
+	local pkg="${1//\//__}"
 	local state_dir="$PACGIT_REPOS/.pcgbuilded"
 	local old_hash_file="$state_dir/$pkg.sha256"
+	local path_file="$state_dir/$pkg.pcgpath"
 
 	[ ! -f "$old_hash_file" ] && return 0
 
-	echo ":: Checking PCGBUILD for '$pkg'..."
+	local disp="${pkg//__/\/}"
+	echo ":: Checking PCGBUILD for '$disp'..."
 
-	local pcg_file
-	pcg_file=$(find "$PACGIT_REPOS" -maxdepth 5 \( \
-		-path "$PACGIT_REPOS/$pkg/PCGBUILD" -o \
-		-ipath "*/pcgbuild/$pkg" -o \
-		-ipath "*/pcgbuild/$pkg.pcgbuild" -o \
-		-ipath "*/pcgbuild/$pkg/pcgbuild" -o \
-		-ipath "*/pcgbuild/*/$pkg.pcgbuild" \
-	\) -type f 2>/dev/null | head -n1)
+	local pcg_file=""
+	[ -f "$path_file" ] && pcg_file="$PACGIT_REPOS/$(cat "$path_file")"
+	if [ -z "$pcg_file" ] || [ ! -f "$pcg_file" ]; then
+		pcg_file=$(find "$PACGIT_REPOS" -maxdepth 8 \( \
+			-path "$PACGIT_REPOS/$disp/PCGBUILD" -o \
+			-ipath "*/pcgbuild/$disp" -o \
+			-ipath "*/pcgbuild/$disp.pcgbuild" -o \
+			-ipath "*/pcgbuild/$disp/pcgbuild" -o \
+			-ipath "*/pcgbuild/*/${disp##*/}.pcgbuild" \
+		\) -type f 2>/dev/null | head -n1)
+	fi
 
 	if [ -z "$pcg_file" ] || [ ! -f "$pcg_file" ]; then
-		echo "ERROR: PCGBUILD file is missing for '$pkg'!"
+		echo "ERROR: PCGBUILD file is missing for '$disp'!"
 		return 1
 	fi
 
-	local old_hash new_hash
-	old_hash=$(cat "$old_hash_file")
-	new_hash=$(sha256sum "$pcg_file" | awk '{print $1}')
-
-	if [ "$old_hash" == "$new_hash" ]; then
+	if [ "$(cat "$old_hash_file")" == "$(sha256sum "$pcg_file" | awk '{print $1}')" ]; then
 		echo "-> PCGBUILD hash matches, up to date."
 	else
-		echo "-> PCGBUILD changed, reinstalling '$pkg'..."
-		bash pacgit -m --remove "$pkg"
-		bash pacgit -m "$pkg"
+		echo "-> PCGBUILD changed, reinstalling '$disp'..."
+		pacgit -m --remove "$disp"
+		pacgit -m "$disp"
 	fi
 }
 
@@ -114,8 +115,10 @@ if [[ "$1" == "-Su" ]] || [[ "$1" == "--update" && $# -gt 1 ]]; then
 		elif [[ -d "$dir/.pacgit" ]]; then
 			update_bin "$dir"
 			check_pcgbuild "$repo"
-		elif [ -f "$PACGIT_REPOS/.pcgbuilded/$repo.sha256" ]; then
-			check_pcgbuild "$repo"
+		elif compgen -G "$PACGIT_REPOS/.pcgbuilded/${repo//\//__}.sha256" >/dev/null || compgen -G "$PACGIT_REPOS/.pcgbuilded/*__${repo##*/}.sha256" >/dev/null; then
+			for hf in "$PACGIT_REPOS/.pcgbuilded/${repo//\//__}.sha256" "$PACGIT_REPOS/.pcgbuilded"/*__"${repo##*/}".sha256; do
+				[ -f "$hf" ] && check_pcgbuild "$(basename "$hf" .sha256)"
+			done
 		else
 			echo "-> Repository $repo not found in $PACGIT_REPOS"
 		fi

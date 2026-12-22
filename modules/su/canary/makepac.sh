@@ -111,7 +111,7 @@ fetch_source() {
         [ -d "$src" ] && cp -rf "$src"/. . 2>/dev/null || cp -rf "$src" .
     elif [ "$type" == "git" ]; then
         local r="${repo:-$url}"; [ -z "$r" ] && echo "ERROR: 'repo' or 'url' not set" && return 1
-        [[ "$r" != http* ]] && r="https://github.com"
+        [[ "$r" != http* ]] && r="https://github.com/$r"
         echo "[::] Cloning $r..."
         git clone --depth 1 ${branch:+-b "$branch"} "$r" . >/dev/null 2>&1 || return 1
     elif [ "$type" == "url" ]; then
@@ -243,17 +243,20 @@ process_one() {
 			declare -f "build_${PACGIT_OS}" >/dev/null && { echo ":: [$NAME] build_${PACGIT_OS}()..."; "build_${PACGIT_OS}" || exit 1; }
 			declare -f "package_${PACGIT_OS}" >/dev/null || { echo "ERROR: package_${PACGIT_OS}() missing"; exit 1; }
 			echo ":: [$NAME] package_${PACGIT_OS}()..."
+			"package_${PACGIT_OS}" || exit 1
 			STATE_DIR="${STATE_DIR//\\//}"
 			PCG_FILE=$(readlink -f "$PCG_FILE" 2>/dev/null || echo "$PCG_FILE")
-			rm -f "$STATE_DIR/$SAFE_ID.PCGBUILD" "$STATE_DIR/$SAFE_ID.sha256"
-			cp -vf "$PCG_FILE" "$STATE_DIR/$SAFE_ID.PCGBUILD" >/dev/null || { echo "ERROR: cp failed"; exit 1; }
+			local REPO_ROOT=$(readlink -f "$PACGIT_REPOS" 2>/dev/null || echo "${PACGIT_REPOS//\\//}")
+			rm -f "$STATE_DIR/$SAFE_ID.PCGBUILD" "$STATE_DIR/$SAFE_ID.sha256" "$STATE_DIR/$SAFE_ID.pcgpath"
+			cp -f "$PCG_FILE" "$STATE_DIR/$SAFE_ID.PCGBUILD" || { echo "ERROR: cp failed"; exit 1; }
 			sha256sum "$PCG_FILE" | awk '{print $1}' > "$STATE_DIR/$SAFE_ID.sha256"
+			echo "${PCG_FILE#"$REPO_ROOT/"}" > "$STATE_DIR/$SAFE_ID.pcgpath"
 			echo ":: Installed '$NAME'!"
 		else
 			cd "$STATE_DIR" || exit 1
 			declare -f "remove_${PACGIT_OS}" >/dev/null || { echo "WARNING: remove_${PACGIT_OS}() missing"; exit 1; }
 			echo ":: [$NAME] remove_${PACGIT_OS}()..." && "remove_${PACGIT_OS}" || exit 1
-			rm -f "$PCG_FILE" "${PCG_FILE%.PCGBUILD}.sha256"
+			rm -f "$PCG_FILE" "${PCG_FILE%.PCGBUILD}.sha256" "${PCG_FILE%.PCGBUILD}.pcgpath"
 			echo ":: Removed '$NAME'."
 		fi
 	)
