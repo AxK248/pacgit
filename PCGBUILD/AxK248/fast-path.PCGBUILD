@@ -1,6 +1,6 @@
 pkgname="fast-path"
-pkgver="2.3"
-pkgdesc="This package is CLI utility for add and rm paths in PATH for shell (bash zsh fish) and Windows register"
+pkgver="2.4"
+pkgdesc="This package is CLI utility for add and rm paths in PATH for shell (bash zsh fish) and Windows register."
 
 source="url"
 url="https://github.com/AxK248/fast-path/archive/refs/heads/main.zip"
