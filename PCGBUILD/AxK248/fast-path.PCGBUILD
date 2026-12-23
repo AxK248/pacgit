@@ -1,5 +1,5 @@
 pkgname="fast-path"
-pkgver="3.1"
+pkgver="3.2"
 pkgdesc="This package is CLI utility for add and rm paths in PATH for shell (bash zsh fish) and Windows register."
 
 source="url"
