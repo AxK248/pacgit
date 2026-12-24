@@ -13,7 +13,7 @@ for arg in "$@"; do
 done
 set -- "${ARGS[@]}"
 
-[ "$MODE" != "local" ] && [ $# -eq 0 ] && echo "Usage: pacgit -m <repo|user/pkg> [repo ...]" && exit 1
+[ "$MODE" != "local" ] && [ $# -eq 0 ] && echo -e "$PACGIT_YELLOW[::] Usage: pacgit -m <repo|user/pkg> [repo ...]$PACGIT_RESET" && exit 1
 
 STATE_DIR="$PACGIT_REPOS/.pcgbuilded"
 USER_BIN="$HOME/.local/bin"
@@ -32,7 +32,7 @@ can_write() {
 }
 
 run_elevated() {
-    echo ":: Root privileges required"
+    echo -e "$PACGIT_YELLOW$[::] Root privileges required $PACGIT_RESET"
     if [ "$PACGIT_OS" == "windows" ]; then
         "$SUDO_CMD" bash -c "$(printf '%q ' "$@")"
     else
@@ -67,7 +67,7 @@ pac_link() {
         if [ -d "$abs" ]; then
             shell-path add "$abs"
         else
-            ln -sf "$abs" "$USER_BIN/$name" && echo ":: Linked '$name' -> $abs"
+            ln -sf "$abs" "$USER_BIN/$name" && echo "[::] Linked '$name' -> $abs"
         fi
     elif [ "$PACGIT_OS" == "windows" ]; then
         reg-path add "$abs"
@@ -81,7 +81,7 @@ pac_unlink() {
         if [ -d "$abs" ]; then
             shell-path rm "$abs"
         else
-            rm -f "$USER_BIN/$name" && echo ":: Unlinked '$name' from $USER_BIN"
+            rm -f "$USER_BIN/$name" && echo "[::] Unlinked '$name' from $USER_BIN"
         fi
     elif [ "$PACGIT_OS" == "windows" ]; then
         reg-path rm "$abs"
@@ -89,7 +89,7 @@ pac_unlink() {
 }
 
 download_with_bar() {
-    echo "[::] Downloading $2..."
+    echo -e "$PACGIT_BLOW$PACGIT_BLUE[::] Downloading $2... $PACGIT_RESET"
     if command -v stdbuf >/dev/null 2>&1; then
         curl -fL --progress-bar "$1" -o "$2" 2>&1 | stdbuf -o0 tr '\r' '\n' | awk '
             /#+/ {
@@ -107,17 +107,17 @@ fetch_source() {
     local type="${source:-local}"
     if [ "$type" == "local" ]; then
         local src; src=$(readlink -f "$1/${path:-.}" 2>/dev/null)
-        [ -z "$src" ] || [ ! -e "$src" ] && echo "ERROR: Path '${path:-.}' not found" && return 1
+        [ -z "$src" ] || [ ! -e "$src" ] && echo -e "$PACGIT_RED[::] ERROR: Path '${path:-.}' not found $PACGIT_RESET" && return 1
         [ -d "$src" ] && cp -rf "$src"/. . 2>/dev/null || cp -rf "$src" .
     elif [ "$type" == "git" ]; then
-        local r="${repo:-$url}"; [ -z "$r" ] && echo "ERROR: 'repo' or 'url' not set" && return 1
+        local r="${repo:-$url}"; [ -z "$r" ] && echo "$PACGIT_RED[::] ERROR: 'repo' or 'url' not set $PACGIT_RESET" && return 1
         [[ "$r" != http* ]] && r="https://github.com/$r"
         echo "[::] Cloning $r..."
         git clone --depth 1 ${branch:+-b "$branch"} "$r" . >/dev/null 2>&1 || return 1
     elif [ "$type" == "url" ]; then
         local u_var="url_${PACGIT_OS}" a_var="archive_${PACGIT_OS}"
         local t_url="${!u_var:-$url}" t_arch="${!a_var:-$archive}"
-        [ -z "$t_url" ] && echo "ERROR: 'url' is not set" && return 1
+        [ -z "$t_url" ] && echo -e "$PACGIT_RED[::] ERROR: 'url' is not set $PACGIT_RESET" && return 1
         local fn; fn=$(basename "${t_url%%\?*}"); [ -z "$fn" ] && fn="download.bin"
         download_with_bar "$t_url" "$fn" || return 1
         [ "$t_arch" == "none" ] && return 0
@@ -132,7 +132,7 @@ fetch_source() {
                 elif [ "$PACGIT_OS" == "windows" ]; then
                     powershell.exe -NoProfile -Command "Expand-Archive -Path '$fn' -DestinationPath '.' -Force" && rm -f "$fn"
                 else
-                    echo "ERROR: unzip not found" && return 1
+                    echo -e "$PACGIT_RED[::] ERROR: unzip not found $PACGIT_RESET" && return 1
                 fi
                 ;;
             7z)         7z x "$fn" -y >/dev/null && rm -f "$fn" ;;
@@ -182,7 +182,7 @@ process_one() {
                 for i in "${!MATCHES[@]}"; do
                     local c="${MATCHES[$i]##*/}"; c="${c%.PCGBUILD}"; echo "  [$((i+1))] ${c//__/\/}"
                 done
-                [ "$NOCONFIRM" = true ] && echo "ERROR: Ambiguous package name." && return 1
+                [ "$NOCONFIRM" = true ] && echo -e "$PACGIT_RED[::] ERROR: Ambiguous package name. $PACGIT_RESET" && return 1
                 read -p "Select [1-${#MATCHES[@]}] (or 'q'): " CHOICE
                 [[ ! "$CHOICE" =~ ^[0-9]+$ ]] || [ "$CHOICE" -lt 1 ] || [ "$CHOICE" -gt ${#MATCHES[@]} ] && echo "Canceled." && return 0
                 PCG_FILE="${MATCHES[$((CHOICE-1))]}"
@@ -200,7 +200,7 @@ process_one() {
                 local d; d=$(normalize_id "${MATCHES[$i]}")
                 DISP+=("$d"); echo "  [$((i+1))] $d"
             done
-            [ "$NOCONFIRM" = true ] && echo "ERROR: Ambiguous package name." && return 1
+            [ "$NOCONFIRM" = true ] && echo -e "$PACGIT_RED[::] ERROR: Ambiguous package name. $PACGIT_RESET" && return 1
             read -p "Select [1-${#MATCHES[@]}] (or 'q'): " CHOICE
             [[ ! "$CHOICE" =~ ^[0-9]+$ ]] || [ "$CHOICE" -lt 1 ] || [ "$CHOICE" -gt ${#MATCHES[@]} ] && echo "Canceled." && return 0
             PCG_FILE="${MATCHES[$((CHOICE-1))]}"
@@ -209,7 +209,7 @@ process_one() {
         fi
     fi
 
-    [ ! -f "$PCG_FILE" ] && echo "ERROR: PCGBUILD not found for '$1'" && return 1
+    [ ! -f "$PCG_FILE" ] && echo -e "$PACGIT_RED[::] ERROR: PCGBUILD not found for '$1' $PACGIT_RESET" && return 1
 
     local ORIGIN_DIR=$(dirname "$PCG_FILE")
     [[ "$(basename "$ORIGIN_DIR")" =~ ^[Pp][Cc][Gg][Bb][Uu][Ii][Ll][Dd]$ ]] && ORIGIN_DIR=$(dirname "$ORIGIN_DIR")
@@ -242,7 +242,7 @@ process_one() {
 			declare -f "prepare" >/dev/null && { echo ":: [$NAME] prepare()..."; prepare || exit 1; }
 			local OLD_PCG="$STATE_DIR/$SAFE_ID.PCGBUILD"
 						if [ -f "$OLD_PCG" ]; then
-							echo ":: [$NAME] Removing previous version..."
+							echo "[::] [$NAME] Removing previous version..."
 								(
 									cd "$STATE_DIR" || exit 1
 									. "$OLD_PCG"
@@ -253,7 +253,7 @@ process_one() {
 						fi
 			declare -f "build_${PACGIT_OS}" >/dev/null && { echo ":: [$NAME] build_${PACGIT_OS}()..."; "build_${PACGIT_OS}" || exit 1; }
 			declare -f "package_${PACGIT_OS}" >/dev/null || { echo "ERROR: package_${PACGIT_OS}() missing"; exit 1; }
-			echo ":: [$NAME] package_${PACGIT_OS}()..."
+			echo "[::] [$NAME] package_${PACGIT_OS}()..."
 			"package_${PACGIT_OS}" || exit 1
 			STATE_DIR="${STATE_DIR//\\//}"
 			PCG_FILE=$(readlink -f "$PCG_FILE" 2>/dev/null || echo "$PCG_FILE")
@@ -262,13 +262,13 @@ process_one() {
 			cp -f "$PCG_FILE" "$STATE_DIR/$SAFE_ID.PCGBUILD" || { echo "ERROR: cp failed"; exit 1; }
 			sha256sum "$PCG_FILE" | awk '{print $1}' > "$STATE_DIR/$SAFE_ID.sha256"
 			echo "${PCG_FILE#"$REPO_ROOT/"}" > "$STATE_DIR/$SAFE_ID.pcgpath"
-			echo ":: Installed '$NAME'!"
+			echo "$PACGIT_GREEN[::] Installed '$NAME'!$PACGIT_RESET"
 		else
 			cd "$STATE_DIR" || exit 1
 			declare -f "remove_${PACGIT_OS}" >/dev/null || { echo "WARNING: remove_${PACGIT_OS}() missing"; exit 1; }
-			echo ":: [$NAME] remove_${PACGIT_OS}()..." && "remove_${PACGIT_OS}" || exit 1
+			echo "[::] [$NAME] remove_${PACGIT_OS}()..." && "remove_${PACGIT_OS}" || exit 1
 			rm -f "$PCG_FILE" "${PCG_FILE%.PCGBUILD}.sha256" "${PCG_FILE%.PCGBUILD}.pcgpath"
-			echo ":: Removed '$NAME'."
+			echo -e "$PACGIT_GREEN[::] Removed '$NAME'.$PACGIT_RESET"
 		fi
 	)
 }

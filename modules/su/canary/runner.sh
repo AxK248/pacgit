@@ -5,14 +5,14 @@ MODULE_PACKAGE="$3"
 MODULE_INSTALL="$PACGIT_REPOS/$MODULE_REPO"
 
 if [[ -z "$MODULE_REPO" ]]; then
-    echo -e "$PACGIT_YELLOW Usage: pacgit --run <repo> [file on bash] $PACGIT_RESET"
+    echo -e "$PACGIT_YELLOW[::] Usage: pacgit --run <repo> [file on bash] $PACGIT_RESET"
     exit 1
 fi
 
 if [[ -n "$MODULE_PACKAGE" ]]; then
     TARGET_FILE="$MODULE_INSTALL/$MODULE_PACKAGE"
     if [[ ! -f "$TARGET_FILE" ]]; then
-        echo "$PACGIT_RED ERROR: File '$MODULE_PACKAGE' not found in '$MODULE_REPO' $PACGIT_RESET"
+        echo -e "$PACGIT_RED[::] ERROR: File '$MODULE_PACKAGE' not found in '$MODULE_REPO' $PACGIT_RESET"
         exit 1
     else
         echo "=== Preview: $MODULE_PACKAGE ==="
@@ -36,7 +36,7 @@ if [[ -n "$MODULE_PACKAGE" ]]; then
 fi
 
 if [[ ! -f "$MODULE_INSTALL/pacgit.sh" ]]; then
-    echo -e "$PACGIT_RED ERROR: Default 'pacgit.sh' not found in '$MODULE_REPO' $PACGIT_RESET"
+    echo -e "$PACGIT_RED[::] ERROR: Default 'pacgit.sh' not found in '$MODULE_REPO' $PACGIT_RESET"
     exit 1
 fi
 

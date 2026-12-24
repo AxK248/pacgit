@@ -19,7 +19,7 @@ case "${CMD,,}" in
 			[[ -f "$PACGIT_ROOT/$f" ]] && ((count++))
 		done
 		if (( count > 1 )); then
-			echo "ERROR: in $PACGIT_ROOT too many markers of kernels!"
+			echo -e "$PACGIT_RED[::] ERROR: in $PACGIT_ROOT too many markers of kernels! $PACGIT_RESET"
 		exit 1
 		elif [[ -f "$PACGIT_ROOT/.su" ]]; then
 			export PACGIT_KERNEL="Developer"
@@ -38,8 +38,11 @@ case "${CMD,,}" in
 	ostype)
 		echo "$OSTYPE"
 		;;
+	arch)
+		get_arch
+		;;
 	*)
-		echo -e "$PACGIT_YELLOW Usage: pacgit -i <system|kernel|ostype> $PACGIT_RESET"
+		echo -e "$PACGIT_YELLOW[::] Usage: pacgit -i <system|kernel|ostype> $PACGIT_RESET"
 		echo
 		echo "kernel=$(gitpac -i kernel)"
 		echo "system=$(gitpac -i system)"

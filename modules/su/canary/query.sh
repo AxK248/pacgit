@@ -15,7 +15,7 @@ STATE_DIR="$PACGIT_REPOS/.pcgbuilded"
 
 if [ "$ONLY_MADE" = true ]; then
 	if [ ! -d "$STATE_DIR" ] || [ -z "$(ls -A "$STATE_DIR"/*.PCGBUILD 2>/dev/null)" ]; then
-		[ "$QUIET" = false ] && echo -e "$PACGIT_YELLOW No PCGBUILD packages installed $PACGIT_RESET"
+		[ "$QUIET" = false ] && echo -e "$PACGIT_YELLOW[::] No PCGBUILD packages installed $PACGIT_RESET"
 		exit 0
 	fi
 
@@ -35,7 +35,7 @@ if [ "$ONLY_MADE" = true ]; then
 fi
 
 if [ -z "$(ls -A "$PACGIT_REPOS" 2>/dev/null)" ]; then
-	[ "$QUIET" = false ] && echo -e "$PACGIT_YELLOW No installed repositories found $PACGIT_RESET"
+	[ "$QUIET" = false ] && echo -e "$PACGIT_YELLOW[::] No installed repositories found $PACGIT_RESET"
 	exit 0
 fi
 

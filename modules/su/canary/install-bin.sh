@@ -11,12 +11,12 @@ install_one_bin() {
 	local REPO="$2"
 
 	if [ -z "$AUTHOR" ] || [ -z "$REPO" ]; then
-		echo "Usage: pacgit -Sb <author> <repo>"
+		echo -e "$PACGIT_YELLOW[::] Usage: pacgit -Sb <author> <repo> $PACGIT_RESET"
 		return 1
 	fi
 
 	local API_URL="https://api.github.com/repos/$AUTHOR/$REPO/releases/latest"
-	echo -e "$PACGIT_BOLD$PACGIT_BLUE:: Fetching latest release for $AUTHOR/$REPO... $PACGIT_RESET"
+	echo -e "$PACGIT_BOLD$PACGIT_BLUE[::] Fetching latest release for $AUTHOR/$REPO... $PACGIT_RESET"
 
 	local RESPONSE
 	RESPONSE=$(curl -sL -H "Accept: application/vnd.github+json" "$API_URL")
@@ -24,7 +24,7 @@ install_one_bin() {
 	if echo "$RESPONSE" | grep -q '"message":'; then
 		local MSG
 		MSG=$(echo "$RESPONSE" | grep -m1 '"message":' | cut -d'"' -f4)
-		echo -e "$PACGIT_RED ERROR: GitHub API returned: $MSG$PACGIT_RESET"
+		echo -e "$PACGIT_RED[::] ERROR: GitHub API returned: $MSG $PACGIT_RESET"
 		return 1
 	fi
 
@@ -34,7 +34,7 @@ install_one_bin() {
 	done < <(echo "$RESPONSE" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4)
 
 	if [ ${#URLS[@]} -eq 0 ]; then
-		echo -e "$PACGIT_RED ERROR: No release assets found in latest release of $AUTHOR/$REPO.$PACGIT_RESET"
+		echo -e "$PACGIT_RED[::] ERROR: No release assets found in latest release of $AUTHOR/$REPO. $PACGIT_RESET"
 		return 1
 	fi
 
@@ -83,7 +83,7 @@ install_one_bin() {
 		'
 
 	if [ "${PIPESTATUS[0]}" -ne 0 ]; then
-		echo -e "$PACGIT_RED [!] Failed to download $ASSET_NAME.$PACGIT_RESET"
+		echo -e "$PACGIT_RED[!] Failed to download $ASSET_NAME. $PACGIT_RESET"
 		rm -rf "$TARGET_DIR"
 		return 1
 	fi
@@ -126,7 +126,7 @@ install_one_bin() {
 			elif command -v 7z >/dev/null 2>&1; then
 				7z x "$ASSET_NAME" -y >/dev/null && rm -f "$ASSET_NAME"
 			else
-				echo "WARNING: 'unrar' or '7z' not found. Archive kept as $ASSET_NAME."
+				echo "$PACGIT_YELLOW[::]WARNING: 'unrar' or '7z' not found. Archive kept as $ASSET_NAME. $PACGIT_RESET"
 			fi
 			;;
 		*.7z)
@@ -134,7 +134,7 @@ install_one_bin() {
 			if command -v 7z >/dev/null 2>&1; then
 				7z x "$ASSET_NAME" -y >/dev/null && rm -f "$ASSET_NAME"
 			else
-				echo "WARNING: '7z' not found. Archive kept as $ASSET_NAME."
+				echo "$PACGIT_YELLOW[::] WARNING: '7z' not found. Archive kept as $ASSET_NAME."
 			fi
 			;;
 		*.exe|*.AppImage)
@@ -152,7 +152,7 @@ install_one_bin() {
 			;;
 	esac
 
-	echo -e "$PACGIT_GREEN :: Installed $REPO ($ASSET_NAME) into $TARGET_DIR! $PACGIT_RESET"
+	echo -e "$PACGIT_GREEN[::] Installed $REPO ($ASSET_NAME) into $TARGET_DIR! $PACGIT_RESET"
 }
 
 if [[ "$1" == */* ]]; then
