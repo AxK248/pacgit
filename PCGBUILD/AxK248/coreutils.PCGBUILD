@@ -7,14 +7,12 @@ source="url"
 url="https://github.com/uutils/coreutils/releases/download/${pkgver}/coreutils-${pkgver}-$(uname -m)-pc-${PACGIT_OS:-windows}-msvc.zip"
 archive="zip"
 
-# --- WINDOWS ---
-
-package_windows() { # folder support
+package_windows() {
 	pac_install "./coreutils-${pkgver}-$(uname -m)-pc-${PACGIT_OS:-windows}-msvc" "$LOCALAPPDATA/Programs/coreutils"
 	pac_link "$LOCALAPPDATA/Programs/coreutils"
 }
 
-remove_windows() { # folder support
+remove_windows() {
 	pac_unlink "$LOCALAPPDATA/Programs/coreutils"
 	pac_remove "$LOCALAPPDATA/Programs/coreutils"
 }
