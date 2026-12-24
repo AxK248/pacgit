@@ -262,7 +262,7 @@ process_one() {
 			cp -f "$PCG_FILE" "$STATE_DIR/$SAFE_ID.PCGBUILD" || { echo "ERROR: cp failed"; exit 1; }
 			sha256sum "$PCG_FILE" | awk '{print $1}' > "$STATE_DIR/$SAFE_ID.sha256"
 			echo "${PCG_FILE#"$REPO_ROOT/"}" > "$STATE_DIR/$SAFE_ID.pcgpath"
-			echo "$PACGIT_GREEN[::] Installed '$NAME'!$PACGIT_RESET"
+			echo -e "$PACGIT_GREEN[::] Installed '$NAME'!$PACGIT_RESET"
 		else
 			cd "$STATE_DIR" || exit 1
 			declare -f "remove_${PACGIT_OS}" >/dev/null || { echo "WARNING: remove_${PACGIT_OS}() missing"; exit 1; }

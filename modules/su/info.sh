@@ -33,7 +33,7 @@ case "${CMD,,}" in
 		echo "$PACGIT_KERNEL"
 		;;
 	system)
-		echo "$PACGIT_OS $(get_arch)"
+		echo "$PACGIT_OS"
 		;;
 	ostype)
 		echo "$OSTYPE"
@@ -44,6 +44,6 @@ case "${CMD,,}" in
 		echo "kernel=$(gitpac su info kernel)"
 		echo "system=$(gitpac su info system)"
 		echo "ostype=$OSTYPE"
-		echo
+		echo "arch=$(get_arch)"
 		;;
 esac
