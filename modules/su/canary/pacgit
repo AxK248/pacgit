@@ -73,7 +73,7 @@ case "$CMD" in
 	-Rm|--remove-make) 						pacgit -m --remove "${@:2}" ;;
 	-Q|-Qq|-Qmq|-Qqm|--query|-Qm) 			run_canary "query.sh" "$@" ;;
 	--run)         							run_canary "runner.sh" "$@" ;;
-	-i|--info)								run_canary "info.sh" "${@:2}" ;;
+	-i|--info)								run_canary "info.sh" "$@" ;;
 	""|" ")        							echo "Nothing..."  ;;
 	*)
 		MODULE_PATH="$PACGIT_MODULE/$1.sh"

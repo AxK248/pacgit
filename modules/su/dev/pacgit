@@ -22,6 +22,8 @@ export PACGIT_MODULE="\$PACGIT_ROOT/modules"
 export PACGIT_REPOS="\$PACGIT_ROOT/repos"
 export PACGIT_MODULE_HELP="\$PACGIT_MODULE/help"
 
+
+
 if [[ -d "$PACGIT_ROOT/settings" ]]; then
     for cfg in "$PACGIT_ROOT/settings"/*.set; do
         [[ -f "$cfg" ]] && source "$cfg"
@@ -61,6 +63,7 @@ case "$CMD" in
 	-Rm|--remove-make) 						pacgit -m --remove "${@:2}" ;;
 	-Q|-Qq|-Qmq|-Qqm|--query|-Qm) 			exec bash "$PACGIT_BIN/query.sh" "$@" ;;
 	--run)         							exec bash "$PACGIT_BIN/runner.sh" "$@" ;;
+	-i|--info)								exec bash "$PACGIT_BIN/info.sh" "$@" ;;
 	""|" ")        							echo "Nothing..."  ;;
 	*)										run_dev "$CMD" "$@" ;;
 esac
