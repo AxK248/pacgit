@@ -46,6 +46,7 @@ export PACGIT_BLUE="\033[1;34m"
 export PACGIT_GREEN="\033[1;32m"
 export PACGIT_YELLOW="\033[1;33m"
 export PACGIT_RED="\033[1;31m"
+
 if [[ -d "$PACGIT_ROOT/settings" ]]; then
     for cfg in "$PACGIT_ROOT/settings"/*.set; do
         [[ -f "$cfg" ]] && source "$cfg"
