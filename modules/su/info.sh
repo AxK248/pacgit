@@ -38,8 +38,11 @@ case "${CMD,,}" in
 	ostype)
 		echo "$OSTYPE"
 		;;
+	arch)
+		get_arch
+		;;
 	*)
-		echo "Usage: pacgit su info <system|kernel|ostype>"
+		echo "Usage: pacgit su info <system|kernel|ostype|arch>"
 		echo
 		echo "kernel=$(gitpac su info kernel)"
 		echo "system=$(gitpac su info system)"
