@@ -14,6 +14,7 @@ export PACGIT_ROOT="$(realpath "$PACGIT_BIN/../..")"
 export PACGIT_MODULE="$PACGIT_ROOT/modules"
 export PACGIT_REPOS="$PACGIT_ROOT/repos"
 export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
+
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
     export PACGIT_OS="windows"
 elif [[ "$OSTYPE" == "linux"* ]]; then
