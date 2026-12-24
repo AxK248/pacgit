@@ -33,17 +33,17 @@ case "${CMD,,}" in
 		echo "$PACGIT_KERNEL"
 		;;
 	system)
-		echo "$PACGIT_OS $(get_arch)"
+		echo "$PACGIT_OS"
 		;;
 	ostype)
 		echo "$OSTYPE"
 		;;
 	*)
-		echo "Usage: pacgit -i <system|kernel|ostype>"
+		echo -e "$PACGIT_YELLOW Usage: pacgit -i <system|kernel|ostype> $PACGIT_RESET"
 		echo
 		echo "kernel=$(gitpac -i kernel)"
 		echo "system=$(gitpac -i system)"
 		echo "ostype=$OSTYPE"
-		echo
+		echo "arch=$(get_arch)"
 		;;
 esac
