@@ -1,0 +1,20 @@
+pkgname="coreutils"
+pkgver="0.13.0"
+pkgauthor="uutils"
+arch="any"
+
+source="url"
+url="https://github.com/uutils/coreutils/releases/download/${pkgver}/coreutils-${pkgver}-$(uname -m)-pc-${PACGIT_OS:-windows}-msvc.zip"
+archive="zip"
+
+# --- WINDOWS ---
+
+package_windows() { # folder support
+	pac_install "./coreutils-${pkgver}-$(uname -m)-pc-${PACGIT_OS:-windows}-msvc" "$LOCALAPPDATA/Programs/coreutils"
+	pac_link "$LOCALAPPDATA/Programs/coreutils"
+}
+
+remove_windows() { # folder support
+	pac_unlink "$LOCALAPPDATA/Programs/coreutils"
+	pac_remove "$LOCALAPPDATA/Programs/coreutils"
+}
