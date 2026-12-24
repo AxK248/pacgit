@@ -6,7 +6,7 @@ if [ -z "$BASH_VERSION" ]; then
 fi
 
 
-if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
+remove_win() {
 	echo "Removing pacgit on Windows (Git Bash)"
 	PACGIT_ROOT="$LOCALAPPDATA/Programs/pacgit"
 	echo "Remove path."
@@ -16,7 +16,9 @@ if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; t
 	rm -f "$USERPROFILE/pacgit"
 	echo "Complete removing"
 	exit 0
-elif [[ "$OSTYPE" == "linux"* ]]; then
+}
+
+remove_lin() {
 	echo "Removing pacgit on Linux"
 	PACGIT_ROOT="$HOME/.local/share/pacgit"
 	"Removing all PACGIT files."
@@ -25,6 +27,25 @@ elif [[ "$OSTYPE" == "linux"* ]]; then
 	rm -f "$HOME/.local/bin/pacgit" "$HOME/.local/bin/gitpac"
 	echo "Removing complete!"
 	exit 0
-fi
+}
 
-echo "WARNING: script can't get information about your system."
+if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
+	remove_win
+elif [[ "$OSTYPE" == "linux"* ]]; then
+	remove_lin
+else
+	echo -e "\033[1;33m WARNING: script can't get information about your system. \033[0m"
+	read -p "Do you want try a remove? (I recommend your installation choose) at your own peril! Type of your installation [linux/windows/NO]: " installation < /dev/tty
+	case "$(installation,,)" in
+		windows)
+			remove_win
+			;;
+		linux)
+			remove_lin
+			;;
+		*)
+			echo "Canceled"
+			exit 0
+		esac
+
+exit 1
