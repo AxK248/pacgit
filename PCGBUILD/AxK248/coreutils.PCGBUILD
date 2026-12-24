@@ -1,7 +1,7 @@
 pkgname="coreutils"
 pkgver="0.13.0"
 pkgauthor="uutils"
-arch="any"
+pkgdesc="Cross-platform Rust rewrite of the GNU coreutils"
 
 source="url"
 url="https://github.com/uutils/coreutils/releases/download/${pkgver}/coreutils-${pkgver}-$(uname -m)-pc-${PACGIT_OS:-windows}-msvc.zip"
