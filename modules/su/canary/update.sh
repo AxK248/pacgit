@@ -9,7 +9,7 @@ check_pcgbuild() {
 	[ ! -f "$old_hash_file" ] && return 0
 
 	local disp="${pkg//__/\/}"
-	echo -e "$PACGIT_BOLD$PACGIT_BLUE[::] Checking PCGBUILD for '$disp'... $PACGIT_RESET"
+	echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Checking PCGBUILD for '$disp'... $PACGIT_COLOR_RESET"
 
 	local pcg_file=""
 	if [ -f "$path_file" ]; then
@@ -29,7 +29,7 @@ check_pcgbuild() {
 	fi
 
 	if [ -z "$pcg_file" ] || [ ! -f "$pcg_file" ]; then
-		echo -e "$PACGIT_RED[::] ERROR: PCGBUILD file is missing for '$disp'! $PACGIT_RESET"
+		echo -e "$PACGIT_COLOR_RED[::] ERROR: PCGBUILD file is missing for '$disp'! $PACGIT_COLOR_RESET"
 		return 1
 	fi
 
@@ -76,7 +76,7 @@ update_bin() {
 	assets=$(echo "$response" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4 | xargs -n1 basename 2>/dev/null)
 
 	if [ -z "$assets" ]; then
-		echo -e "$PACGIT_RED[::] Failed to check $repo $PACGIT_RESET"
+		echo -e "$PACGIT_COLOR_RED[::] Failed to check $repo $PACGIT_COLOR_RESET"
 		return 1
 	fi
 
@@ -99,7 +99,7 @@ update_bin() {
 }
 
 if [[ "$1" == "-Syu" ]] || [[ "$1" == "--update" && $# -eq 1 ]]; then
-	echo -e "$PACGIT_BOLD$PACGIT_BLUE[::] Sync all repositories in $PACGIT_REPOS... $PACGIT_RESET"
+	echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Sync all repositories in $PACGIT_COLOR_REPOS... $PACGIT_COLOR_RESET"
 	for dir in "$PACGIT_REPOS"/*/; do
 		[ "$(basename "$dir")" == ".pcgbuilded" ] && continue
 
@@ -118,11 +118,11 @@ fi
 if [[ "$1" == "-Su" ]] || [[ "$1" == "--update" && $# -gt 1 ]]; then
 	shift
 	if [[ $# -eq 0 ]]; then
-		echo -e "$PACGIT_YELLOW[::] Usage: pacgit -Su <repo> [repo ...]. $PACGIT_RESET"
+		echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -Su <repo> [repo ...]. $PACGIT_COLOR_RESET"
 		exit 1
 	fi
 
-	echo -e "$PACGIT_BOLD$PACGIT_BLUE[::] Sync specified repositories in $PACGIT_REPOS... $PACGIT_RESET"
+	echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Sync specified repositories in $PACGIT_REPOS... $PACGIT_COLOR_RESET"
 	for repo in "$@"; do
 		dir="$PACGIT_REPOS/$repo"
 		pkg_escaped="${repo//\//__}"
@@ -135,7 +135,7 @@ if [[ "$1" == "-Su" ]] || [[ "$1" == "--update" && $# -gt 1 ]]; then
 		elif [[ -f "$PACGIT_REPOS/.pcgbuilded/$pkg_escaped.sha256" ]]; then
 			check_pcgbuild "$repo"
 		else
-			echo -e "$PACGIT_YELLOW -> Repository $repo not found in $PACGIT_REPOS $PACGIT_RESET"
+			echo -e "$PACGIT_COLOR_YELLOW -> Repository $repo not found in $PACGIT_REPOS $PACGIT_COLOR_RESET"
 		fi
 	done
 fi

@@ -2,7 +2,7 @@
 shift
 
 if [ $# -eq 0 ]; then
-	echo -e "$PACGIT_YELLOW[::] Usage: pacgit -Ss <query> $PACGIT_RESET"
+	echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -Ss <query> $PACGIT_COLOR_RESET"
 	exit 1
 fi
 
@@ -41,7 +41,7 @@ if [ -n "$PACGIT_REPOS" ] && [ -d "$PACGIT_REPOS" ]; then
 	done
 fi
 
-echo -e "$PACGIT_BOLD$PACGIT_BLUE[::] Searching GitHub for '$*'... $PACGIT_RESET"
+echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Searching GitHub for '$*'... $PACGIT_COLOR_RESET"
 curl -sL "$URL" | awk -F'"' -v inst="$INSTALLED_LIST" '
 	BEGIN {
 		n = split(inst, lines, "\n")

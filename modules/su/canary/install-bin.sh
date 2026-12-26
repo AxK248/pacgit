@@ -2,7 +2,7 @@
 shift
 
 if [ $# -eq 0 ]; then
-	echo -e "$PACGIT_YELLOW Usage: pacgit -Sb <author> <repo> $PACGIT_RESET"
+	echo -e "$PACGIT_COLOR_YELLOW Usage: pacgit -Sb <author> <repo> $PACGIT_COLOR_RESET"
 	exit 1
 fi
 
@@ -11,12 +11,12 @@ install_one_bin() {
 	local REPO="$2"
 
 	if [ -z "$AUTHOR" ] || [ -z "$REPO" ]; then
-		echo -e "$PACGIT_YELLOW[::] Usage: pacgit -Sb <author> <repo> $PACGIT_RESET"
+		echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -Sb <author> <repo> $PACGIT_COLOR_RESET"
 		return 1
 	fi
 
 	local API_URL="https://api.github.com/repos/$AUTHOR/$REPO/releases/latest"
-	echo -e "$PACGIT_BOLD$PACGIT_BLUE[::] Fetching latest release for $AUTHOR/$REPO... $PACGIT_RESET"
+	echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Fetching latest release for $AUTHOR/$REPO... $PACGIT_COLOR_RESET"
 
 	local RESPONSE
 	RESPONSE=$(curl -sL -H "Accept: application/vnd.github+json" "$API_URL")
@@ -24,7 +24,7 @@ install_one_bin() {
 	if echo "$RESPONSE" | grep -q '"message":'; then
 		local MSG
 		MSG=$(echo "$RESPONSE" | grep -m1 '"message":' | cut -d'"' -f4)
-		echo -e "$PACGIT_RED[::] ERROR: GitHub API returned: $MSG $PACGIT_RESET"
+		echo -e "$PACGIT_COLOR_RED[::] ERROR: GitHub API returned: $MSG $PACGIT_COLOR_RESET"
 		return 1
 	fi
 
@@ -34,7 +34,7 @@ install_one_bin() {
 	done < <(echo "$RESPONSE" | grep -oE '"browser_download_url":\s*"[^"]+"' | cut -d'"' -f4)
 
 	if [ ${#URLS[@]} -eq 0 ]; then
-		echo -e "$PACGIT_RED[::] ERROR: No release assets found in latest release of $AUTHOR/$REPO. $PACGIT_RESET"
+		echo -e "$PACGIT_COLOR_RED[::] ERROR: No release assets found in latest release of $AUTHOR/$REPO. $PACGIT_COLOR_RESET"
 		return 1
 	fi
 
@@ -83,7 +83,7 @@ install_one_bin() {
 		'
 
 	if [ "${PIPESTATUS[0]}" -ne 0 ]; then
-		echo -e "$PACGIT_RED[!] Failed to download $ASSET_NAME. $PACGIT_RESET"
+		echo -e "$PACGIT_COLOR_RED[!] Failed to download $ASSET_NAME. $PACGIT_COLOR_RESET"
 		rm -rf "$TARGET_DIR"
 		return 1
 	fi
@@ -100,19 +100,19 @@ install_one_bin() {
 
 	case "$ASSET_NAME" in
 		*.tar.gz|*.tgz)
-			echo ":: Extracting tar.gz..."
+			echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Extracting tar.gz... $PACGIT_COLOR_RESET"
 			tar -xzf "$ASSET_NAME" && rm -f "$ASSET_NAME"
 			;;
 		*.tar.xz)
-			echo ":: Extracting tar.xz..."
+			echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Extracting tar.xz... $PACGIT_COLOR_RESET"
 			tar -xJf "$ASSET_NAME" && rm -f "$ASSET_NAME"
 			;;
 		*.tar.bz2)
-			echo ":: Extracting tar.bz2..."
+			echo -e "[::] Extracting tar.bz2..."
 			tar -xjf "$ASSET_NAME" && rm -f "$ASSET_NAME"
 			;;
 		*.zip)
-			echo ":: Extracting zip..."
+			echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Extracting zip... $PACGIT_RESET"
 			if command -v unzip >/dev/null 2>&1; then
 				unzip -q "$ASSET_NAME" && rm -f "$ASSET_NAME"
 			else
@@ -120,21 +120,21 @@ install_one_bin() {
 			fi
 			;;
 				*.rar)
-			echo ":: Extracting rar..."
+			echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Extracting rar... $PACGIT_RESET"
 			if command -v unrar >/dev/null 2>&1; then
 				unrar x -o+ "$ASSET_NAME" >/dev/null && rm -f "$ASSET_NAME"
 			elif command -v 7z >/dev/null 2>&1; then
 				7z x "$ASSET_NAME" -y >/dev/null && rm -f "$ASSET_NAME"
 			else
-				echo "$PACGIT_YELLOW[::]WARNING: 'unrar' or '7z' not found. Archive kept as $ASSET_NAME. $PACGIT_RESET"
+				echo -e "$PACGIT_COLOR_YELLOW[::]WARNING: 'unrar' or '7z' not found. Archive kept as $ASSET_NAME. $PACGIT_COLOR_RESET"
 			fi
 			;;
 		*.7z)
-			echo ":: Extracting 7z..."
+			echo "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Extracting 7z... $PACGIT_COLOR_RESET"
 			if command -v 7z >/dev/null 2>&1; then
 				7z x "$ASSET_NAME" -y >/dev/null && rm -f "$ASSET_NAME"
 			else
-				echo "$PACGIT_YELLOW[::] WARNING: '7z' not found. Archive kept as $ASSET_NAME."
+				echo -e "$PACGIT_COLOR_YELLOW[::] WARNING: '7z' not found. Archive kept as $ASSET_NAME. $PACGIT_COLOR_RESET"
 			fi
 			;;
 		*.exe|*.AppImage)
@@ -152,7 +152,7 @@ install_one_bin() {
 			;;
 	esac
 
-	echo -e "$PACGIT_GREEN[::] Installed $REPO ($ASSET_NAME) into $TARGET_DIR! $PACGIT_RESET"
+	echo -e "$PACGIT_COLOR_GREEN[::] Installed $REPO ($ASSET_NAME) into $TARGET_DIR! $PACGIT_COLOR_RESET"
 }
 
 if [[ "$1" == */* ]]; then
