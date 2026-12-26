@@ -1,5 +1,18 @@
 #!/usr/bin/env bash
 
+NOCONFIRM=""
+ARGS=()
+
+for arg in "$@"; do
+	if [[ "$arg" == "--noconfirm" ]]; then
+		NOCONFIRM="--noconfirm"
+	else
+		ARGS+=("$arg")
+	fi
+done
+
+set -- "${ARGS[@]}"
+
 check_pcgbuild() {
 	local pkg="${1//\//__}"
 	local state_dir="$PACGIT_REPOS/.pcgbuilded"
@@ -42,7 +55,11 @@ check_pcgbuild() {
 		echo "-> PCGBUILD hash matches, up to date."
 	else
 		echo "-> PCGBUILD changed ($old_hash != $new_hash), reinstalling '$disp'..."
-		pacgit -m "$disp"
+		if [[ -n "$NOCONFIRM" ]]; then
+			pacgit -m --noconfirm "$disp"
+		else
+			pacgit -m "$disp"
+		fi
 	fi
 }
 
