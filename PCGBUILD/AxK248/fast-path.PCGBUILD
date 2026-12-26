@@ -1,7 +1,7 @@
 pkgname="fast-path"
 pkgver="nightly"
-
 pkgdesc="This package is CLI utility for add and remove paths in PATH for shell (bash zsh fish) and Windows register."
+# push 23.12.2026
 
 source="url"
 url="https://github.com/AxK248/fast-path/archive/refs/heads/main.zip"
