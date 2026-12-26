@@ -99,7 +99,7 @@ update_bin() {
 }
 
 if [[ "$1" == "-Syu" ]] || [[ "$1" == "--update" && $# -eq 1 ]]; then
-	echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Sync all repositories in $PACGIT_COLOR_REPOS... $PACGIT_COLOR_RESET"
+	echo -e "$PACGIT_COLOR_BOLD$PACGIT_COLOR_BLUE[::] Sync all repositories in $PACGIT_REPOS... $PACGIT_COLOR_RESET"
 	for dir in "$PACGIT_REPOS"/*/; do
 		[ "$(basename "$dir")" == ".pcgbuilded" ] && continue
 
