@@ -1,7 +1,7 @@
 pkgname="fast-path"
-pkgver="3.2"
-pkgdesc="This package is CLI utility for add and rm paths in PATH for shell (bash zsh fish) and Windows register."
-
+pkgver="nightly"
+pkgdesc="This package is CLI utility for add and remove paths in PATH for shell (bash zsh fish) and Windows register."
+# For reference: update is not corrupted! If pacgit write update available, that okay I updated
 source="url"
 url="https://github.com/AxK248/fast-path/archive/refs/heads/main.zip"
 archive="zip"
