@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 
-SHELL="$1"
+SHELLD="$1"
 MODULE_REPO="$2"
 MODULE_PACKAGE="$3"
 MODULE_INSTALL="$PACGIT_REPOS/$MODULE_REPO"
 
-if [[ -z "$MODULE_REPO" ]] || [[ -z "$SHELL" ]]; then
+if [[ -z "$MODULE_REPO" ]] || [[ -z "$SHELLD" ]]; then
     echo "Usage: pacgit run <shell> <repo> [file]"
     exit 1
 fi
 
-if [[ "$SHELL" == cmd ]] || [[ "$SHELL" == cmd.exe ]]; then
-	SHELL="cmd.exe //c"
+if [[ "$SHELLD" == cmd ]] || [[ "$SHELLD" == cmd.exe ]]; then
+	SHELLD="cmd.exe //c"
 fi
 
 if [[ -n "$MODULE_PACKAGE" ]]; then
@@ -21,7 +21,9 @@ if [[ -n "$MODULE_PACKAGE" ]]; then
         exit 1
     else
         echo "=== Preview: $MODULE_PACKAGE ==="
+        echo
         cat "$TARGET_FILE"
+        echo
         echo "================================"
 
         read -p "Do you want to start this package? [y/N]: " choice
@@ -29,7 +31,7 @@ if [[ -n "$MODULE_PACKAGE" ]]; then
         case "$choice" in
             [yY]|[yY][eE][sS])
                 echo "Starting script..."
-                cd "$MODULE_INSTALL" && $SHELL "$MODULE_PACKAGE" "${@:4}"
+                cd "$MODULE_INSTALL" && $SHELLD "$MODULE_PACKAGE" "${@:4}"
                 exit 0
                 ;;
             *)
@@ -56,7 +58,7 @@ read -p "Do you want to start this package? [y/N]: " standard
 case "$standard" in
     y|yes)
         echo "Starting script..."
-        cd "$MODULE_INSTALL" && $SHELL "pacgit.sh" "${@:4}"
+        cd "$MODULE_INSTALL" && $SHELLD "pacgit.sh" "${@:4}"
         ;;
     *)
         echo "Canceled."

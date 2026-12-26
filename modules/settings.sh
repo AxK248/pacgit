@@ -12,7 +12,7 @@ ensure_settings() {
 	if [[ ! -f "$SETTING_FILE" ]]; then
 		cat << EOF > "$SETTING_FILE"
 # PacGit user overrides
-export LIMIT_QUERY=15
+export LIMIT_QUERY=20
 EOF
 		echo "-> Auto-created user setting file: $SETTING_FILE"
 	fi
