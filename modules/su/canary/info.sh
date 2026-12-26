@@ -44,7 +44,7 @@ case "${CMD,,}" in
 		get_arch
 		;;
 	*)
-		echo -e "$PACGIT_YELLOW[::] Usage: pacgit -i <system|kernel|ostype> $PACGIT_RESET"
+		echo -e "$PACGIT_YELLOW[::] Usage: pacgit -i <system|kernel|ostype|arch> $PACGIT_RESET"
 		echo
 		echo "kernel=$(gitpac -i kernel)"
 		echo "system=$(gitpac -i system)"
