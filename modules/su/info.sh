@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-shift
-
 CMD=$1
 
 get_arch() {
