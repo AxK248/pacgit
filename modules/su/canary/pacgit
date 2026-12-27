@@ -75,7 +75,7 @@ case "$CMD" in
 	-Q|-Qq|-Qmq|-Qqm|--query|-Qm) 			run_canary "query.sh" "$@" ;;
 	--run)         							run_canary "runner.sh" "$@" ;;
 	-i|--info)								run_canary "info.sh" "$@" ;;
-	""|" ")        							echo "Nothing..."  ;;
+	""|" ")        							printf "$PACGIT_COLOR_YELLOW[::] Usage: pacgit <-S|-Sb|-Ss|-Su|-Syu|-R|-Rm|-Rms|-Q|-Qm|-m|-lm|-i|--run> [argument]\r\n"  ;;
 	*)
 		MODULE_PATH="$PACGIT_MODULE/$1.sh"
 		if [[ -f "$MODULE_PATH" ]]; then
