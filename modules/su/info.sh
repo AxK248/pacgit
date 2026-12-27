@@ -46,8 +46,8 @@ case "${CMD,,}" in
 		get_arch
 		;;
 	all|-a)
-		echo "kernel=$(gitpac su kernel)"
-		echo "system=$(gitpac su system)"
+		echo "kernel=$(gitpac su info kernel)"
+		echo "system=$(gitpac su info system)"
 		echo "ostype=$OSTYPE"
 		echo "arch=$(get_arch)"
 		;;
