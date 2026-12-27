@@ -1,25 +1,31 @@
 #!/usr/bin/env bash
 
+shift
+
 CMD=$1
 
 get_arch() {
-if command -v uname >/dev/null 2>&1; then
-	uname -m
-elif command -v arch >/dev/null 2>&1; then
-	arch
-else
-	echo "${HOSTTYPE:-unknown}"
-fi
+    local raw_arch
+    raw_arch=$(arch 2>/dev/null || uname -m 2>/dev/null || printf '%s' "${HOSTTYPE:-unknown}")
+
+    case "$raw_arch" in
+        aarch64|arm64)   printf 'aarch64' ;;
+        x86_64|amd64)    printf 'x86_64' ;;
+        armv7l|armv8l)   printf 'armv7l' ;;
+        i386|i686)       printf 'i686' ;;
+        *)               printf "$raw_arch" ;;
+    esac
 }
 
+
 case "${CMD,,}" in
-	kernel)
+	kernel|""|" "|-k)
 		count=0
 		for f in .su .sudo .canary; do
 			[[ -f "$PACGIT_ROOT/$f" ]] && ((count++))
 		done
 		if (( count > 1 )); then
-			echo "ERROR: in $PACGIT_ROOT too many markers of kernels!"
+			echo -e "$PACGIT_COLOR_RED[::] ERROR: in $PACGIT_ROOT too many markers of kernels! $PACGIT_COLOR_RESET"
 		exit 1
 		elif [[ -f "$PACGIT_ROOT/.su" ]]; then
 			export PACGIT_KERNEL="Developer"
@@ -32,21 +38,22 @@ case "${CMD,,}" in
 		fi
 		echo "$PACGIT_KERNEL"
 		;;
-	system)
+	system|-s)
 		echo "$PACGIT_OS"
 		;;
-	ostype)
+	ostype|-o)
 		echo "$OSTYPE"
 		;;
-	arch)
+	arch|-r)
 		get_arch
 		;;
-	*)
-		echo "Usage: pacgit su info <system|kernel|ostype|arch>"
-		echo
-		echo "kernel=$(gitpac su info kernel)"
-		echo "system=$(gitpac su info system)"
+	all|-a)
+		echo "kernel=$(gitpac su kernel)"
+		echo "system=$(gitpac su system)"
 		echo "ostype=$OSTYPE"
 		echo "arch=$(get_arch)"
+		;;
+	*)
+		echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -i <all|-a|system|-s|kernel|-k|ostype|-o|arch|-r> $PACGIT_COLOR_RESET"
 		;;
 esac
