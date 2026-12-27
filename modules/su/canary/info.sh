@@ -15,7 +15,7 @@ fi
 }
 
 case "${CMD,,}" in
-	kernel|""|" ")
+	kernel|""|" "|-k)
 		count=0
 		for f in .su .sudo .canary; do
 			[[ -f "$PACGIT_ROOT/$f" ]] && ((count++))
@@ -50,6 +50,6 @@ case "${CMD,,}" in
 		echo "arch=$(get_arch)"
 		;;
 	*)
-		echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -i <system|-s|kernel|ostype|-o|arch|-r|-a> $PACGIT_COLOR_RESET"
+		echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -i <all|-a|system|-s|kernel|-k|ostype|-o|arch|-r> $PACGIT_COLOR_RESET"
 		;;
 esac
