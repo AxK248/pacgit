@@ -15,7 +15,7 @@ fi
 }
 
 case "${CMD,,}" in
-	kernel)
+	kernel|""|" ")
 		count=0
 		for f in .su .sudo .canary; do
 			[[ -f "$PACGIT_ROOT/$f" ]] && ((count++))
@@ -34,21 +34,22 @@ case "${CMD,,}" in
 		fi
 		echo "$PACGIT_KERNEL"
 		;;
-	system)
+	system|-s)
 		echo "$PACGIT_OS"
 		;;
-	ostype)
+	ostype|-o)
 		echo "$OSTYPE"
 		;;
-	arch)
+	arch|-r)
 		get_arch
 		;;
-	*)
-		echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -i <system|kernel|ostype|arch> $PACGIT_COLOR_RESET"
-		echo
+	all|-a)
 		echo "kernel=$(gitpac -i kernel)"
 		echo "system=$(gitpac -i system)"
 		echo "ostype=$OSTYPE"
 		echo "arch=$(get_arch)"
+		;;
+	*)
+		echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -i <system|-s|kernel|ostype|-o|arch|-r|-a> $PACGIT_COLOR_RESET"
 		;;
 esac
