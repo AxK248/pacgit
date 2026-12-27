@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+shift
+
 if [ $# -eq 0 ]; then
 	echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -R <repo_name> [repo_name] $PACGIT_COLOR_RESET"
 	exit 1
