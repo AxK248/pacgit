@@ -5,14 +5,18 @@ shift
 CMD=$1
 
 get_arch() {
-if command -v uname >/dev/null 2>&1; then
-	uname -m
-elif command -v arch >/dev/null 2>&1; then
-	arch
-else
-	echo "${HOSTTYPE:-unknown}"
-fi
+    local raw_arch
+    raw_arch=$(arch 2>/dev/null || uname -m 2>/dev/null || printf '%s' "${HOSTTYPE:-unknown}")
+
+    case "$raw_arch" in
+        aarch64|arm64)   printf 'aarch64' ;;
+        x86_64|amd64)    printf 'x86_64' ;;
+        armv7l|armv8l)   printf 'armv7l' ;;
+        i386|i686)       printf 'i686' ;;
+        *)               printf "$raw_arch" ;;
+    esac
 }
+
 
 case "${CMD,,}" in
 	kernel|""|" "|-k)
