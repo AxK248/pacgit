@@ -13,7 +13,7 @@ for arg in "$@"; do
 done
 set -- "${ARGS[@]}"
 
-[ "$MODE" != "local" ] && [ $# -eq 0 ] && echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -m <repo|user/pkg> [repo ...]$PACGIT_COLOR_RESET" && exit 1
+[ "$MODE" != "local" ] && [ $# -eq 0 ] && echo -e "$PACGIT_COLOR_YELLOW[::] Usage: pacgit -m [--remove] <repo|user/pkg> [repo ...]$PACGIT_COLOR_RESET" && exit 1
 
 STATE_DIR="$PACGIT_REPOS/.pcgbuilded"
 USER_BIN="$HOME/.local/bin"
