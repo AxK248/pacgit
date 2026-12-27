@@ -17,10 +17,10 @@ else
 	export PACGIT_OS="unknown"
 	export PACGIT_ROOT="$HOME/.local/share/pacgit"
 fi
-export PACGIT_BIN="\$PACGIT_ROOT/bin"
-export PACGIT_MODULE="\$PACGIT_ROOT/modules"
-export PACGIT_REPOS="\$PACGIT_ROOT/repos"
-export PACGIT_MODULE_HELP="\$PACGIT_MODULE/help"
+export PACGIT_BIN="$PACGIT_ROOT/bin"
+export PACGIT_MODULE="$PACGIT_ROOT/modules"
+export PACGIT_REPOS="$PACGIT_ROOT/repos"
+export PACGIT_MODULE_HELP="$PACGIT_MODULE/help"
 
 export PACGIT_COLOR_RESET="\033[0m"
 export PACGIT_COLOR_BOLD="\033[1m"
@@ -43,16 +43,16 @@ mkdir -p "$PACGIT_REPOS"
 mkdir -p "$PACGIT_MODULE_HELP"
 
 run_dev() {
-		local module="$CMD"
-		shift
-		if [[ -f "$PACGIT_MODULE/$module.sh" ]]; then
-			exec bash "$PACGIT_MODULE/$module.sh" "${@:2}"
-		elif [[ -f "$PACGIT_BIN/$module.sh" ]]; then
-			exec bash "$PACGIT_BIN/$module.sh" "$@"
-		else
-			echo -e "$PACGIT_COLOR_YELLOW[::] WARNING: Module '$CMD' not found $PACGIT_COLOR_RESET"
-			exit 1
-		fi
+	local module="$CMD"
+	shift
+	if [[ -f "$PACGIT_MODULE/$module.sh" ]]; then
+		exec bash "$PACGIT_MODULE/$module.sh" "${@:2}"
+	elif [[ -f "$PACGIT_BIN/$module.sh" ]]; then
+		exec bash "$PACGIT_BIN/$module.sh" "$@"
+	else
+		echo -e "$PACGIT_COLOR_YELLOW[::] WARNING: Module '$CMD' not found $PACGIT_COLOR_RESET"
+		exit 1
+	fi
 }
 
 case "$CMD" in
