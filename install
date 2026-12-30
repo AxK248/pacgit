@@ -32,6 +32,7 @@ install_win() {
 	cmd.exe //c "mklink /J "%LOCALAPPDATA%\\Programs\\pacgit\\windows" "%LOCALAPPDATA%\\Programs\\pacgit\\repos\\windows""
 	"$PACGIT_ROOT/bin/pacgit" -m fast-path --noconfirm >/dev/null 2>&1
 	"$LOCALAPPDATA/Programs/fast-path/reg-path" add "$PACGIT_ROOT/windows;$LOCALAPPDATA/Programs/fast-path"
+	shell-path add "$PACGIT_ROOT/windows;$LOCALAPPDATA/Programs/pacgit/fast-path"
 	cmd.exe //c "mklink /J "%USERPROFILE%\\pacgit" "%LOCALAPPDATA%\\Programs\\pacgit\\repos""
 	read -p "Do you want to install module-extra? [Y/n]: " EXTRAS < /dev/tty
 	case "$EXTRAS" in

@@ -11,6 +11,7 @@ remove_win() {
 	PACGIT_ROOT="$LOCALAPPDATA/Programs/pacgit"
 	echo "Remove path."
 	reg-path rm "$PACGIT_ROOT/windows;$LOCALAPPDATA/Programs/fast-path"
+	shell-path rm "$PACGIT_ROOT/windows;$LOCALAPPDATA/Programs/fast-path"
 	echo "Removing all PACGIT files"
 	rm -rf "$PACGIT_ROOT"
 	rm -f "$USERPROFILE/pacgit"
